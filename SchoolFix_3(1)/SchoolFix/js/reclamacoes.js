@@ -1,6 +1,6 @@
 /* reclamacoes.js — Lista de chamados + painel de detalhes.
 
-   GET  /api/chamados                 (lista; o Flask já filtra pelo perfil)
+   GET  /api/chamados                 (lista; mural escolar, postagens pessoais ou fila de gestão)
    GET  /api/chamados/<id>            (detalhe com respostas e imagem)
    PUT  /api/chamados/<id>/status     (gestão)
    POST /api/chamados/<id>/respostas  (gestão)
@@ -12,12 +12,13 @@ let lista = [];
 let selecionadoId = null;
 let filtroStatus = "";
 let filtroTipo = "";
+let consulta = 0;
 let pagina = 1;            // página atual
 const POR_PAGINA = 10;     // itens por página
 let chartStatus = null;
 
 const PERFIS_GESTAO = ["gestor", "coordenador", "diretor"];
-// A gestão vê a coluna "Autor" (7 colunas); aluno/professor só veem as próprias reclamações (6 colunas)
+// O cabeçalho da gestão inclui uma coluna adicional para o autor.
 const comAutor = () => PERFIS_GESTAO.includes(getUsuario()?.perfil);
 const colunasTabela = () => (comAutor() ? 7 : 6);
 
@@ -25,6 +26,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   configurarFiltros();
   configurarAcoesDetalhe();
   document.addEventListener("temaAlterado", desenharGrafico);
+  const escopo = document.getElementById("escopo-postagens");
+  if (new URLSearchParams(location.search).get("escopo") === "fila" && getUsuario()?.perfil === "gestor") escopo.value = "fila";
+  escopo.addEventListener("change", () => { fecharDetalhes(); pagina = 1; carregarLista(); });
+  window.addEventListener("focus", carregarLista);
+  setInterval(() => { if (!document.hidden) carregarLista(); }, 15000);
   await carregarLista();
 
   // Veio de uma notificação / dashboard com ?id=... → abre direto
@@ -52,12 +58,16 @@ function selecionarTipo(tipo) {
 // ---------------------------------------------------------------------------
 async function carregarLista() {
   const tbody = document.getElementById("tabela-reclamacoes");
+  const versao = ++consulta;
   try {
-    lista = await apiFetch("/api/chamados");
+    const escopo = document.getElementById("escopo-postagens").value;
+    const dados = await apiFetch("/api/chamados?escopo=" + escopo);
+    if (versao !== consulta) return;
+    lista = dados;
     renderizarTabela();
     desenharGrafico();
   } catch (e) {
-    tbody.innerHTML = linhaVazia(colunasTabela(), e.message);
+    if (versao === consulta) tbody.innerHTML = linhaVazia(colunasTabela(), e.message);
   }
 }
 
@@ -88,12 +98,12 @@ function renderizarTabela() {
 
   tbody.innerHTML = visiveis.map((c) => `
     <tr class="${c.id === selecionadoId ? "linha-selecionada" : ""}">
-      <td><strong>${escapeHtml(c.titulo)}</strong><br><small class="text-muted">#${c.protocolo}${comAutor() ? ` · ${rotuloTipo(c)}` : ""}</small></td>
-      <td>${escapeHtml(c.categoria)}</td>
-      <td>${badgePrioridade(c.prioridade)}</td>
-      ${comAutor() ? `<td>${escapeHtml(c.autor_nome || "—")}</td>` : ""}
-      <td>${badgeStatus(c.status)}</td>
-      <td>${formatarData(c.criado_em)}</td>
+      <td><strong>${escapeHtml(c.titulo)}</strong><br><small class="text-muted">#${c.protocolo} · ${rotuloTipo(c)}</small></td>
+      <td data-rotulo="Categoria">${escapeHtml(c.categoria)}</td>
+      <td data-rotulo="Prioridade">${badgePrioridade(c.prioridade)}</td>
+      ${comAutor() ? `<td data-rotulo="Autor">${escapeHtml(c.autor_nome || "—")}</td>` : ""}
+      <td data-rotulo="Status">${badgeStatus(c.status)}</td>
+      <td data-rotulo="Data">${formatarData(c.criado_em)}</td>
       <td style="text-align:center">
         <button type="button" class="btn-tbl btn-tbl-edit" onclick="abrirDetalhes('${c.id}')" title="Ver detalhes">
           <i class="ti ti-eye"></i> Ver
@@ -117,14 +127,18 @@ function renderizarPaginacao(totalPaginas) {
     b.addEventListener("click", () => { pagina = Number(b.dataset.pagina); renderizarTabela(); }));
 }
 
+function fecharDetalhes() {
+  selecionadoId = null;
+  document.getElementById("painel-detalhes").style.display = "none";
+  document.getElementById("painel-vazio").style.display = "flex";
+}
+
 function configurarFiltros() {
-  if (document.getElementById("filtros-tipo")) selecionarTipo("reclamacao");
+  if (document.getElementById("filtros-tipo")) selecionarTipo("");
   document.querySelectorAll("#filtros-tipo button").forEach((botao) => {
     botao.addEventListener("click", () => {
       selecionarTipo(botao.dataset.tipo);
-      selecionadoId = null;
-      document.getElementById("painel-detalhes").style.display = "none";
-      document.getElementById("painel-vazio").style.display = "flex";
+      fecharDetalhes();
       renderizarTabela();
     });
   });
@@ -147,20 +161,21 @@ async function abrirDetalhes(id) {
 
   const painel = document.getElementById("painel-detalhes");
   const vazio = document.getElementById("painel-vazio");
-  painel.style.display = "block";
+  painel.style.display = "none";
+  const resposta = document.getElementById("texto-resposta");
+  if (resposta) resposta.value = "";
   vazio.style.display = "none";
 
   try {
     const c = await apiFetch(`/api/chamados/${id}`);
     if (selecionadoId !== id) return;
+    painel.style.display = "block";
     const set = (elId, txt) => { const el = document.getElementById(elId); if (el) el.textContent = txt; };
-    const podeGerir = PERFIS_GESTAO.includes(getUsuario()?.perfil);
+    const podeGerir = c.pode_gerenciar;
 
     set("detalhe-protocolo", `${rotuloTipo(c)} · #${c.protocolo}`);
     set("detalhe-titulo", c.titulo);
-    set("detalhe-meta", podeGerir
-      ? `Por ${c.autor_nome || "—"} • ${c.categoria} • Área: ${c.area || "—"} • ${formatarData(c.criado_em, true)}`
-      : `Categoria: ${c.categoria} • Setor responsável: ${c.area || "—"} • ${formatarData(c.criado_em, true)}`);
+    set("detalhe-meta", `Por ${c.autor_nome || "—"} • ${c.categoria} • Setor responsável: ${c.area || "—"} • ${formatarData(c.criado_em, true)}`);
     set("detalhe-descricao", c.descricao);
     document.getElementById("detalhe-badge-prioridade").innerHTML = badgePrioridade(c.prioridade);
     const selStatus = document.getElementById("detalhe-status");
@@ -169,19 +184,20 @@ async function abrirDetalhes(id) {
     if (badgeAtual) badgeAtual.innerHTML = badgeStatus(c.status);
 
     const img = document.getElementById("detalhe-imagem");
-    if (img) { img.style.display = c.imagem ? "block" : "none"; if (c.imagem) img.src = c.imagem; }
-
+    if (img) {
+      img.hidden = !c.imagem;
+      img.style.display = c.imagem ? "block" : "none";
+      if (c.imagem) img.src = c.imagem; else img.removeAttribute("src");
+    }
+    for (const id of ["acoes-status", "acoes-resposta"]) {
+      const acoes = document.getElementById(id);
+      if (acoes) acoes.hidden = !podeGerir;
+    }
     renderizarRespostas(c.respostas);
-    if (painel.hasAttribute("tabindex") && matchMedia("(max-width: 1024px)").matches) painel.focus();
-
-    // Quem não é da gestão só lê
-    // aluno/professor só leem: esconde status e resposta oficial
-    ["detalhe-status", "btn-atualizar-status", "texto-resposta", "btn-enviar-resposta"].forEach((id) => {
-      const el = document.getElementById(id); if (!el) return;
-      el.style.display = podeGerir ? "" : "none";
-      const rotulo = el.previousElementSibling; if (rotulo?.classList.contains("section-label")) rotulo.style.display = podeGerir ? "" : "none";
-    });
+    if (matchMedia("(max-width: 1024px)").matches) painel.focus();
   } catch (e) {
+    if (selecionadoId !== id) return;
+    fecharDetalhes();
     toast(e.message, "erro");
   }
 }
@@ -210,6 +226,7 @@ function configurarAcoesDetalhe() {
       const atualizado = await apiFetch(`/api/chamados/${selecionadoId}/status`, { method: "PUT", body: { status } });
       const idx = lista.findIndex((c) => c.id === atualizado.id);
       if (idx >= 0) lista[idx] = atualizado;
+      document.getElementById("detalhe-badge-status").innerHTML = badgeStatus(atualizado.status);
       renderizarTabela();
       desenharGrafico();
       toast("Status atualizado!", "sucesso");

@@ -37,7 +37,7 @@
         </div>
         <nav class="nav-items" aria-label="Menu principal">
           <a class="nav-item" href="index.html"><i class="ti ti-home" aria-hidden="true"></i>Início</a>
-          <a class="nav-item" href="reclamacoes.html"><i class="ti ti-list" aria-hidden="true"></i>Todas Reclamações</a>
+          <a class="nav-item" href="reclamacoes.html"><i class="ti ti-list" aria-hidden="true"></i>Mural de postagens</a>
           <a class="nav-item" href="nova-ocorrencia.html"><i class="ti ti-plus" aria-hidden="true"></i>Nova Ocorrência</a>
           <a class="nav-item" href="chat.html"><i class="ti ti-message-2" aria-hidden="true"></i>Chat Geral</a>
           <a class="nav-item" href="mensagens.html"><i class="ti ti-mail" aria-hidden="true"></i>Mensagens Diretas</a>
@@ -104,13 +104,22 @@
             </div>
 
             <form id="form-nova-ocorrencia">
+              <p class="aviso-mural">O texto e a foto desta postagem ficarão visíveis para quem entrar no portal da escola.</p>
+              <div class="form-group">
+                <label class="form-label" for="oc-tipo">Tipo de postagem</label>
+                <select id="oc-tipo" name="tipo" class="form-control" required>
+                  <option value="">Selecione o tipo</option>
+                  <option value="reclamacao">Reclamação</option>
+                  <option value="sugestao">Sugestão</option>
+                </select>
+              </div>
               <div class="form-group">
                 <label class="form-label" for="oc-titulo">
                   <i class="ti ti-edit" aria-hidden="true"></i> Título / Problema
                 </label>
                 <input
                   type="text"
-                  id="oc-titulo"
+                  maxlength="160" id="oc-titulo"
                   class="form-control"
                   placeholder="Ex: Ar-condicionado com defeito na Sala 04"
                   required
@@ -142,7 +151,7 @@
                     <option value="Convivência">Convivência</option>
                     <option value="Pedagógico">Pedagógico</option>
                     <option value="Alimentação">Alimentação</option>
-                    <option value="Outros">Outros</option>
+                    <option value="TI">TI</option><option value="Segurança">Segurança</option><option value="Outros">Outros</option>
                   </select>
                 </div>
 
@@ -170,7 +179,7 @@
                   <i class="ti ti-file-text" aria-hidden="true"></i> Descrição do Ocorrido
                 </label>
                 <textarea
-                  id="oc-descricao"
+                  maxlength="8000" id="oc-descricao"
                   class="form-control"
                   placeholder="Descreva detalhadamente o problema encontrado..."
                   required
@@ -184,15 +193,15 @@
                 <label class="file-upload-box" for="oc-imagem">
                   <i class="ti ti-cloud-upload" aria-hidden="true"></i>
                   <p id="file-label">
-                    <strong>Clique para selecionar uma imagem</strong> ou
-                    arraste o arquivo aqui
+                    <strong>Selecione uma imagem</strong> (PNG, JPEG ou WebP, até 2 MB)
                   </p>
                   <input
                     type="file"
                     id="oc-imagem"
-                    accept="image/*"
+                    accept="image/png,image/jpeg,image/webp"
                   />
                 </label>
+                <div id="container-preview" hidden><img id="img-preview" alt="Prévia da imagem selecionada" /></div>
               </div>
 
               <button type="submit" class="btn-submit">

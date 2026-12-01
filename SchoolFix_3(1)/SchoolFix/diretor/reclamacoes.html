@@ -41,7 +41,7 @@
             ><i class="ti ti-home" aria-hidden="true"></i>Início</a
           >
           <a class="nav-item" href="reclamacoes.html"
-            ><i class="ti ti-list" aria-hidden="true"></i>Todas Reclamações</a
+            ><i class="ti ti-list" aria-hidden="true"></i>Mural de postagens</a
           >
           <a
             href="nova-ocorrencia.html"
@@ -95,7 +95,7 @@
 
         <main class="content-area" id="conteudo">
           <section class="view active" id="view-reclamacoes">
-            <h1 class="card-title" style="font-size: 24px; margin-bottom: 16px">Todas as Reclamações</h1>
+            <h1 class="card-title" style="font-size: 24px; margin-bottom: 16px">Mural de postagens</h1>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;"> 
 </div>
 
@@ -103,7 +103,17 @@
               <div>
                 <div class="search-bar">
                   <i class="ti ti-search" aria-hidden="true"></i>
-                  <input id="busca-reclamacoes" placeholder="Buscar por título, autor ou protocolo..." />
+                  <input id="busca-reclamacoes" aria-label="Buscar postagens" placeholder="Buscar por título, autor ou protocolo..." />
+                </div>
+                <label for="escopo-postagens">Exibir</label>
+                <select id="escopo-postagens" class="form-control">
+                  <option value="escola">Postagens da escola</option>
+                  <option value="minhas">Minhas postagens</option>
+                </select>
+                <div class="filter-tabs filtros-postagens" id="filtros-tipo" role="group" aria-label="Tipo de postagem">
+                  <button type="button" class="filter-tab active" data-tipo="" aria-pressed="true">Todas</button>
+                  <button type="button" class="filter-tab" data-tipo="reclamacao" aria-pressed="false">Reclamações</button>
+                  <button type="button" class="filter-tab" data-tipo="sugestao" aria-pressed="false">Sugestões</button>
                 </div>
                 <div class="filter-tabs" id="filtros-status">
                   <button class="filter-tab active" data-status="">Todos</button>
@@ -112,22 +122,24 @@
                   <button class="filter-tab" data-status="resolvido">Resolvido</button>
                 </div>
                 <div class="card" style="margin-top: 16px; padding: 16px">
+                  <div class="tabela-scroll" tabindex="0" role="region" aria-label="Tabela de postagens">
                   <table>
                     <thead>
-                      <tr><th scope="col">Título</th><th scope="col">Categoria</th><th scope="col">Autor</th><th scope="col">Status</th><th scope="col">Data</th><th scope="col"></th></tr>
+                      <tr><th scope="col">Título</th><th scope="col">Categoria</th><th scope="col">Prioridade</th><th scope="col">Autor</th><th scope="col">Status</th><th scope="col">Data</th><th scope="col"></th></tr>
                     </thead>
                     <tbody id="tabela-reclamacoes">
-                      <tr><td colspan="6" style="text-align:center;color:var(--text-secondary);padding:20px;">Carregando...</td></tr>
+                      <tr><td colspan="7" style="text-align:center;color:var(--text-secondary);padding:20px;">Carregando...</td></tr>
                     </tbody>
-<tfoot><tr><td colspan="9" class="tabela-rodape"><div class="paginacao-linha"><span id="contagem-reclamacoes"></span><nav class="paginacao" id="paginacao-reclamacoes" aria-label="Paginação"></nav></div></td></tr></tfoot>
 </table>
+                  </div>
+                  <div class="paginacao-linha"><span id="contagem-reclamacoes" aria-live="polite"></span><nav class="paginacao" id="paginacao-reclamacoes" aria-label="Paginação"></nav></div>
                   <div style="width: 100%; max-width: 400px; margin: 20px auto;">
     <canvas id="graficoStatus"></canvas>
 </div>
                 </div>
               </div>
 
-              <aside class="card details-panel" aria-label="Detalhes da reclamação" id="painel-detalhes" style="display:none;">
+              <aside class="card details-panel" aria-label="Detalhes da postagem" id="painel-detalhes" tabindex="-1" style="display:none;">
                 <div style="display:flex;justify-content:space-between;align-items:center;">
                   <span class="protocolo" id="detalhe-protocolo"></span>
                   <span id="detalhe-badge-prioridade"></span>
@@ -137,21 +149,23 @@
                 <hr class="divider" />
                 <p class="section-label">Descrição do Problema</p>
                 <p class="desc" id="detalhe-descricao"></p>
-                <p class="section-label">Atualizar Status</p>
+                <img id="detalhe-imagem" alt="Foto anexada à postagem" hidden />
+                <p class="section-label">Status atual</p><p id="detalhe-badge-status"></p>
+                <div id="acoes-status" hidden><label class="section-label" for="detalhe-status">Atualizar status</label>
                 <select id="detalhe-status">
                   <option value="pendente">Pendente</option>
                   <option value="em_analise">Em Análise</option>
                   <option value="resolvido">Resolvido</option>
                 </select>
-                <button class="btn btn-outline" id="btn-atualizar-status" style="width:100%;margin-top:8px;">Atualizar Status</button>
+                <button class="btn btn-outline" id="btn-atualizar-status" style="width:100%;margin-top:8px;">Atualizar Status</button></div>
                 <p class="section-label">Histórico de Respostas</p>
                 <div id="lista-respostas"></div>
-                <p class="section-label">Campo de Resposta Oficial</p>
+                <div id="acoes-resposta" hidden><label class="section-label" for="texto-resposta">Resposta oficial</label>
                 <textarea id="texto-resposta" placeholder="Escreva o feedback oficial para o usuário..."></textarea>
-                <button class="btn btn-primary" id="btn-enviar-resposta" style="width: 100%; margin-top: 12px">Enviar Resposta</button>
+                <button class="btn btn-primary" id="btn-enviar-resposta" style="width: 100%; margin-top: 12px">Enviar Resposta</button></div>
               </aside>
               <div class="card" id="painel-vazio" style="display:flex;align-items:center;justify-content:center;color:var(--text-secondary);">
-                Clique no ícone de olho de uma reclamação para ver os detalhes
+                Clique em “Ver” para abrir os detalhes de uma postagem
               </div>
             </div>
           </section>

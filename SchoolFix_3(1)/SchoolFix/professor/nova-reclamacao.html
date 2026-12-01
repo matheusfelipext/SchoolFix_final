@@ -38,7 +38,7 @@
         <nav class="nav-items" aria-label="Menu principal">
           <a class="nav-item" href="index.html"><i class="ti ti-home" aria-hidden="true"></i>Início</a>
           <a class="nav-item active" aria-current="page" href="nova-reclamacao.html"><i class="ti ti-plus" aria-hidden="true"></i>Nova Postagem</a>
-          <a class="nav-item" href="minhas-reclamacoes.html"><i class="ti ti-list" aria-hidden="true"></i>Minhas Postagens</a>
+          <a class="nav-item" href="minhas-reclamacoes.html"><i class="ti ti-list" aria-hidden="true"></i>Mural de postagens</a>
           <a class="nav-item" href="chat.html"><i class="ti ti-message-2" aria-hidden="true"></i>Chat Geral</a>
           <a class="nav-item" href="fale-direcao.html"><i class="ti ti-mail" aria-hidden="true"></i>Fale com a Direção</a>
           <a class="nav-item" href="perfil.html"><i class="ti ti-user" aria-hidden="true"></i>Perfil</a>
@@ -76,6 +76,7 @@
           <div class="card" style="max-width: 680px; margin: 0 auto">
             <div class="form-header"><h1>Nova Postagem</h1><p>Escolha o tipo e descreva sua reclamação ou sugestão.</p></div>
             <form id="form-nova-ocorrencia">
+              <p class="aviso-mural">O texto e a foto desta postagem ficarão visíveis para quem entrar no portal da escola.</p>
               <div class="form-group">
                 <label class="form-label" for="oc-tipo">Tipo de postagem</label>
                 <select id="oc-tipo" name="tipo" class="form-control" required>
@@ -85,7 +86,7 @@
                 </select>
               </div>
               <div class="form-group"><label class="form-label" for="oc-titulo"><i class="ti ti-edit" aria-hidden="true"></i> Título</label>
-                <input type="text" id="oc-titulo" class="form-control" placeholder="Ex.: Melhorias na biblioteca" required /></div>
+                <input type="text" maxlength="160" id="oc-titulo" class="form-control" placeholder="Ex.: Melhorias na biblioteca" required /></div>
               <div class="form-grid-2">
                 <div class="form-group"><label class="form-label" for="categoria">Categoria</label>
                   <select id="categoria" class="form-control"><option value="Infraestrutura">Infraestrutura</option><option value="Limpeza">Limpeza</option><option value="Convivência">Convivência</option><option value="Pedagógico">Pedagógico</option><option value="Alimentação">Alimentação</option><option value="Segurança">Segurança</option><option value="TI">TI</option><option value="Outros">Outros</option></select></div>
@@ -93,11 +94,11 @@
                   <select id="prioridade" class="form-control"><option value="baixa">Baixa</option><option value="media" selected>Média</option><option value="alta">Alta</option><option value="urgente">Urgente</option></select></div>
               </div>
               <div class="form-group"><label class="form-label" for="oc-descricao"><i class="ti ti-file-text" aria-hidden="true"></i> Descrição</label>
-                <textarea id="oc-descricao" class="form-control" placeholder="Descreva sua reclamação ou sugestão..." required></textarea></div>
+                <textarea maxlength="8000" id="oc-descricao" class="form-control" placeholder="Descreva sua reclamação ou sugestão..." required></textarea></div>
               <div class="form-group form-check"><label><input type="checkbox" id="oc-anonimo" /> Registrar de forma anônima</label></div>
               <div class="form-group form-check" id="box-pedagogico"><label><input type="checkbox" id="oc-pedagogico" /> Prioridade pedagógica (acompanhamento da coordenação)</label></div>
               <div class="form-group"><label class="form-label" for="oc-imagem"><i class="ti ti-paperclip" aria-hidden="true"></i> Anexo (Foto do Problema — opcional)</label>
-                <label class="file-upload-box" for="oc-imagem"><i class="ti ti-cloud-upload" aria-hidden="true"></i><p id="file-label"><strong>Clique para selecionar uma imagem</strong></p><input type="file" id="oc-imagem" accept="image/*" /></label>
+                <label class="file-upload-box" for="oc-imagem"><i class="ti ti-cloud-upload" aria-hidden="true"></i><p id="file-label"><strong>Selecione uma imagem</strong> (PNG, JPEG ou WebP, até 2 MB)</p><input type="file" id="oc-imagem" accept="image/png,image/jpeg,image/webp" /></label>
                 <div id="container-preview" style="display:none;margin-top:10px"><img id="img-preview" alt="Prévia da imagem selecionada" style="max-width:100%;max-height:200px;border-radius:8px" /></div></div>
               <button type="submit" class="btn-submit"><i class="ti ti-send" aria-hidden="true"></i> Publicar</button>
             </form>

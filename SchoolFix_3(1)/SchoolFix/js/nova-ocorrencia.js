@@ -2,6 +2,7 @@
    POST /api/chamados com título, descrição, categoria, prioridade,
    anônimo e (opcional) imagem em base64. */
 
+let requisicaoId;
 const TAMANHO_MAX_IMAGEM = 2 * 1024 * 1024; // 2 MB
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -10,6 +11,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (inputImg) inputImg.addEventListener("change", previewImagem);
   form.addEventListener("submit", salvarOcorrencia);
+  form.addEventListener("input", () => { requisicaoId = null; });
 
   // Professor pode marcar "prioridade pedagógica"; para os demais o campo some
   const boxPedagogico = document.getElementById("box-pedagogico");
@@ -22,15 +24,24 @@ function previewImagem(e) {
   const preview = document.getElementById("img-preview");
   const container = document.getElementById("container-preview");
 
-  if (!file) { if (container) container.style.display = "none"; return; }
-  if (file.size > TAMANHO_MAX_IMAGEM) {
-    toast("Imagem muito grande (máx. 2 MB).", "erro");
+  container.hidden = true;
+  container.style.display = "none";
+  preview.removeAttribute("src");
+  label.textContent = "Selecione uma imagem (PNG, JPEG ou WebP, até 2 MB)";
+  if (!file) return;
+  if (file.size > TAMANHO_MAX_IMAGEM || !["image/png","image/jpeg","image/webp"].includes(file.type)) {
+    toast("Use uma imagem PNG, JPEG ou WebP de até 2 MB.", "erro");
     e.target.value = "";
     return;
   }
-  if (label) label.innerHTML = `<strong>Arquivo selecionado:</strong> ${escapeHtml(file.name)}`;
+  label.textContent = file.name;
   const reader = new FileReader();
-  reader.onload = () => { if (preview && container) { preview.src = reader.result; container.style.display = "block"; } };
+  reader.onload = () => {
+    if (e.target.files[0] !== file) return;
+    preview.src = reader.result;
+    container.hidden = false;
+    container.style.display = "block";
+  };
   reader.readAsDataURL(file);
 }
 
@@ -65,6 +76,8 @@ async function salvarOcorrencia(e) {
 
   btn.disabled = true;
   try {
+    requisicaoId ??= Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, "0")).join("");
+    dados.requisicao_id = requisicaoId;
     dados.imagem = file ? await lerImagemBase64(file) : null;
     const criado = await apiFetch("/api/chamados", { method: "POST", body: dados });
     toast(`${tipo ? "Postagem publicada!" : "Ocorrência registrada!"} Protocolo #${criado.protocolo}`, "sucesso");

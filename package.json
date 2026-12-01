@@ -1,0 +1,10 @@
+{
+  "name": "schoolfix",
+  "private": true,
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "start": "node servidor/index.cjs",
+    "demo": "node servidor/index.cjs --demo",
+    "test": "node --test tests/*.test.cjs"
+  }
+}

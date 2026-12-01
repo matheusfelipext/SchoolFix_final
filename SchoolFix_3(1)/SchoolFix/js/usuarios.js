@@ -13,8 +13,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   configurarFormulario();
   document.getElementById("busca-usuarios").addEventListener("input", renderizar);
   document.getElementById("usuario-perfil").addEventListener("change", alternarCampoArea);
-  // cadastrar gestor exige área; esta versão não tem o campo → só os outros perfis
-  document.querySelector('#usuario-perfil option[value="gestor"]')?.remove();
   await carregarAreas();
   await carregarUsuarios();
 });

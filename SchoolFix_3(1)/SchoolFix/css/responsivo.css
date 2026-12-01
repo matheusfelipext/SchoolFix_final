@@ -153,3 +153,30 @@
   .card { box-shadow: none; break-inside: avoid; }
   body { background: #fff; }
 }
+
+.aviso-mural { margin-bottom: 1rem; color: var(--text-secondary); }
+#escopo-postagens { max-width: 24rem; margin-block: .5rem; }
+#detalhe-imagem, #img-preview { max-width: 100%; max-height: 24rem; object-fit: contain; border-radius: 8px; margin-block: .75rem; }
+.tabela-scroll { position: relative; min-width: 0; max-width: 100%; overflow-x: auto; }
+.page-title-row { flex-wrap: wrap; }
+.page-title-row .page-title { flex-wrap: wrap; min-width: 0; max-width: 100%; }
+.filter-tabs { flex-wrap: wrap; }
+.chat-input-bar input { min-width: 0; }
+.msg, .conv-item, .channel-item { overflow-wrap: anywhere; }
+@media (max-width: 768px) {
+  .chat-layout { min-height: auto; }
+  .chat-col { height: auto; }
+  .chat-layout .chat-input-bar button { width: auto; }
+  #chat-mensagens, #conversa-mensagens, #fd-mensagens { min-height: 10rem; }
+  .tabela-scroll:has(#tabela-reclamacoes) table { display: block; min-width: 0; white-space: normal; }
+  table:has(#tabela-reclamacoes) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #tabela-reclamacoes, #tabela-reclamacoes tr { display: block; }
+  #tabela-reclamacoes tr + tr { border-top: 1px solid var(--border); margin-top: .8rem; padding-top: .8rem; }
+  #tabela-reclamacoes td { display: block; border: 0; padding: .3rem; overflow-wrap: anywhere; }
+  #tabela-reclamacoes td[data-rotulo] { display: flex; gap: .5rem; align-items: baseline; }
+  #tabela-reclamacoes td[data-rotulo]::before { content: attr(data-rotulo); color: var(--text-secondary); }
+  #tabela-reclamacoes .btn-tbl { min-height: 44px; margin-top: .25rem; width: 100%; justify-content: center; }
+  #escopo-postagens { max-width: 100%; }
+}
+.chart-card, .chart-container { min-width: 0; }
+#view-relatorios canvas, #graficoStatus { max-width: 100%; }

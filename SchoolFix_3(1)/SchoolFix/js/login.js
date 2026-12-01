@@ -1,14 +1,25 @@
 /* login.js — Tela de entrada.
    POST /api/auth/login → guarda token + usuário → vai para index.html */
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
   // Veio de um botão "Sair" (../index.html?sair=1): encerra a sessão aqui mesmo
   if (/[?&]sair=1/.test(location.search)) {
-    localStorage.removeItem("schoolfix_token"); localStorage.removeItem("schoolfix_usuario"); localStorage.removeItem("schoolfix_revalidado_em");
+    if (!window.API_DEMO && getToken()) {
+      try { await apiFetch("/api/auth/logout", {method:"POST"}); } catch { /* segue para o formulário */ }
+    }
+    sessionStorage.removeItem(CHAVE_TOKEN);
+    sessionStorage.removeItem(CHAVE_USUARIO);
     history.replaceState(null, "", location.pathname);
   }
   // Já logado? Pula o login.
   if (getToken() && getUsuario()) { window.location.replace(portalDe(getUsuario().perfil)); return; }
 
+  const dica = document.querySelector(".login-hint");
+  if (window.API_DEMO) {
+    dica.hidden = false;
+    document.getElementById("modo-local").hidden = false;
+  } else {
+    apiFetch("/api/health").then(info => { dica.hidden = !info.demonstracao; }).catch(() => {});
+  }
   const form = document.getElementById("login-form");
   const erroEl = document.getElementById("login-erro");
   const btn = form.querySelector("button[type=submit]");

@@ -3,17 +3,20 @@
 
    - Nome, e-mail, matrícula/RA e cargo vêm da CONTA (login) — preenchidos pelo app.js
      através dos atributos data-usuario="..." do HTML.
-   - Dados de contato editáveis (nome social, telefone, e-mail alternativo, endereço)
-     ficam no localStorage, uma chave por usuário: schoolfix_perfil_<id>.
-     Campos que a conta não tem (CPF, RG, curso...) continuam como texto do HTML. */
+   - Contatos editáveis ficam na conta no servidor. A demonstração continua usando
+     os dados locais já salvos por usuário. */
 
 const CAMPOS_EXTRAS = ["social", "telefone", "email2", "endereco"];
 
 function chaveExtras() { return `schoolfix_perfil_${getUsuario()?.id || "anon"}`; }
-function lerExtras() {
-  try { return JSON.parse(localStorage.getItem(chaveExtras()) || "{}"); } catch { return {}; }
+async function lerExtras() {
+  if (window.API_DEMO) return JSON.parse(localStorage.getItem(chaveExtras()) || "{}");
+  return apiFetch("/api/auth/me/contato");
 }
-function salvarExtras(dados) { localStorage.setItem(chaveExtras(), JSON.stringify(dados)); }
+async function salvarExtras(dados) {
+  if (window.API_DEMO) localStorage.setItem(chaveExtras(), JSON.stringify(dados));
+  else await apiFetch("/api/auth/me/contato", {method: "PUT", body: dados});
+}
 
 /** (19) 98876-6422 — aplica a máscara enquanto digita (10 ou 11 dígitos). */
 function mascaraTelefone(valor) {
@@ -25,31 +28,31 @@ function mascaraTelefone(valor) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  if (document.getElementById("form-perfil")) configurarEdicao();
-  else mostrarPerfil();
+  const iniciar = document.getElementById("form-perfil") ? configurarEdicao : mostrarPerfil;
+  iniciar().catch(e => toast(e.message, "erro"));
 });
 
 // ---------------------------------------------------------------------------
 // perfil.html — só leitura
 // ---------------------------------------------------------------------------
-function mostrarPerfil() {
-  const extras = lerExtras();
+async function mostrarPerfil() {
+  const extras = await lerExtras();
   const primeiroNome = (getUsuario()?.nome || "").split(" ")[0];
   document.querySelectorAll("[data-extra]").forEach((el) => {
     const chave = el.dataset.extra;
     const valor = extras[chave] || (chave === "social" ? primeiroNome : "");
     if (valor) el.textContent = valor;
-    else if (chave === "email2") el.textContent = "—";   // opcional: sem valor, não inventa nada
+    else el.textContent = "—";   // opcional: sem valor, não inventa nada
   });
 }
 
 // ---------------------------------------------------------------------------
 // perfil-editar.html — formulário
 // ---------------------------------------------------------------------------
-function configurarEdicao() {
+async function configurarEdicao() {
   const u = getUsuario() || {};
   const $ = (id) => document.getElementById(id);
-  const extras = lerExtras();
+  const extras = await lerExtras();
 
   // Bloqueados (só a secretaria altera): vêm da conta
   $("nome").value = u.nome || "";
@@ -64,7 +67,7 @@ function configurarEdicao() {
 
   $("telefone").addEventListener("input", (e) => { e.target.value = mascaraTelefone(e.target.value); });
 
-  $("form-perfil").addEventListener("submit", (e) => {
+  $("form-perfil").addEventListener("submit", async (e) => {
     e.preventDefault();
     const dados = Object.fromEntries(CAMPOS_EXTRAS.map((c) => [c, $(c).value.trim()]));
 
@@ -72,7 +75,7 @@ function configurarEdicao() {
     if (dados.email2 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dados.email2)) return toast("O e-mail alternativo parece inválido.", "erro");
     if (dados.social.length > 60) return toast("O nome social pode ter no máximo 60 caracteres.", "erro");
 
-    salvarExtras(dados);
+    try { await salvarExtras(dados); } catch (erro) { toast(erro.message, "erro"); return; }
     toast("Dados atualizados!", "sucesso");
     setTimeout(() => (window.location.href = "perfil.html"), 800);
   });

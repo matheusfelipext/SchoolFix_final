@@ -1,51 +1,31 @@
-/* ============================================================================
-   api.js — Núcleo compartilhado do front-end SchoolFix.
-
-   Inclua este arquivo em TODAS as páginas, ANTES dos scripts da página.
-   Ele substitui os antigos api-config.js, auth.js, auth-header.js e script.js
-   (que se sobrepunham e usavam chaves/URLs diferentes entre si).
-
-   O que ele faz:
-     1. Descobre a URL da API (local ou Render).
-     2. Guarda/recupera token e usuário no localStorage (UMA chave para cada).
-     3. apiFetch(): centraliza todas as chamadas HTTP (token, JSON, erros, 401).
-     4. Helpers de interface: escapeHtml, datas, badges, toast.
-     5. Ao carregar a página: exige login, preenche header, marca menu ativo,
-        esconde itens que o perfil não pode ver e carrega o sininho.
-   ========================================================================== */
-
-// ---------------------------------------------------------------------------
-// 1. URL da API
-// ---------------------------------------------------------------------------
-// Abrindo o site localmente (Live Server, file://) → Flask local.
-// Publicado (Netlify, GitHub Pages...) → backend no Render.
-// Para forçar outra URL sem editar o código: localStorage.setItem("schoolfix_api", "http://...")
-const API_BASE_URL = (() => {
-  const forcada = localStorage.getItem("schoolfix_api");
-  if (forcada) return forcada.replace(/\/$/, "");
-  const h = window.location.hostname;
-  const local = h === "localhost" || h === "127.0.0.1" || h === "" || h.startsWith("192.168.");
-  return local ? "http://127.0.0.1:5000" : "https://teste-schoofix.onrender.com";
-})();
-
+/* Sessão, cliente da API e componentes comuns aos quatro portais. */
+const API_BASE_URL = "";
 // ---------------------------------------------------------------------------
 // 2. Sessão (token + usuário)
 // ---------------------------------------------------------------------------
-const CHAVE_TOKEN = "schoolfix_token";
-const CHAVE_USUARIO = "schoolfix_usuario";
+const MODO = window.API_DEMO ? "demo" : "servidor";
+const CHAVE_TOKEN = "schoolfix_token_" + MODO;
+const CHAVE_USUARIO = "schoolfix_usuario_" + MODO;
 
-function getToken() { return localStorage.getItem(CHAVE_TOKEN); }
-function setToken(t) { localStorage.setItem(CHAVE_TOKEN, t); }
+function getToken() {
+  const token = sessionStorage.getItem(CHAVE_TOKEN);
+  return token && token.startsWith("demo-") === Boolean(window.API_DEMO) ? token : null;
+}
+function setToken(t) { sessionStorage.setItem(CHAVE_TOKEN, t); }
 function getUsuario() {
-  try { return JSON.parse(localStorage.getItem(CHAVE_USUARIO) || "null"); }
+  try { return JSON.parse(sessionStorage.getItem(CHAVE_USUARIO) || "null"); }
   catch { return null; }
 }
-function setUsuario(u) { localStorage.setItem(CHAVE_USUARIO, JSON.stringify(u)); }
+function setUsuario(u) { sessionStorage.setItem(CHAVE_USUARIO, JSON.stringify(u)); }
 
-function logout(perguntar = true) {
+async function logout(perguntar = true) {
   if (perguntar && !confirm("Deseja realmente sair da sua conta?")) return;
-  localStorage.removeItem(CHAVE_TOKEN);
-  localStorage.removeItem(CHAVE_USUARIO);
+  if (!window.API_DEMO && getToken() && perguntar) {
+    try { await apiFetch("/api/auth/logout", { method: "POST" }); }
+    catch { /* Mesmo offline, encerra a sessão desta aba. */ }
+  }
+  sessionStorage.removeItem(CHAVE_TOKEN);
+  sessionStorage.removeItem(CHAVE_USUARIO);
   window.location.href = "../index.html";
 }
 
@@ -67,12 +47,11 @@ function exigirLogin() {
  *
  * - Adiciona Authorization: Bearer <token> automaticamente.
  * - 401 (token expirado/inválido) → faz logout.
- * - Erro HTTP → lança Error com a mensagem `erro` que o Flask devolveu.
+ * - Erro HTTP → lança Error com a mensagem `erro` que a API devolveu.
  * - 204 → retorna null.
  */
 async function apiFetch(path, options = {}) {
-  return window.API_DEMO.chamar(path, options);   // banco local (js/dados.js)
-  // eslint-disable-next-line no-unreachable
+  if (window.API_DEMO) return window.API_DEMO.chamar(path, options);
   const headers = { Accept: "application/json", ...(options.headers || {}) };
   let body = options.body;
   if (body && typeof body === "object" && !(body instanceof FormData)) {
@@ -89,6 +68,9 @@ async function apiFetch(path, options = {}) {
     throw new Error("Não foi possível conectar ao servidor. Verifique se o back-end está rodando.");
   }
 
+  if (res.status !== 204 && !res.headers.get("content-type")?.includes("application/json")) {
+    throw new Error("A API compartilhada está indisponível. Abra o endereço do servidor SchoolFix.");
+  }
   if (res.status === 401) {
     if (!path.startsWith("/api/auth/login")) logout(false);
     const e = await res.json().catch(() => ({}));
@@ -230,12 +212,13 @@ function ajustarSidebar() {
 
 /** Mostra o nome da escola (vindo das configurações) no header. */
 async function carregarNomeEscola() {
-  const el = document.getElementById("header-escola");
+  const el = document.getElementById("header-escola") || document.querySelector(".header-school span");
   if (!el) return;
+  const sufixo = el.textContent.match(/\s*·.*/)?.[0] || "";
   try {
     const cfg = await apiFetch("/api/configuracoes");
-    if (cfg.nome_escola) el.textContent = cfg.nome_escola;
-  } catch { /* mantém o texto padrão do HTML */ }
+    if (cfg.nome_escola) el.textContent = cfg.nome_escola + sufixo;
+  } catch { /* mantém o nome exibido no HTML */ }
 }
 
 // --- Sininho -------------------------------------------------------------
@@ -312,6 +295,10 @@ document.addEventListener("DOMContentLoaded", () => {
   if (document.body.dataset.publica === "true") return;
   if (!exigirLogin()) return;
 
+  const perfil = getUsuario().perfil;
+  const portal = perfil === "coordenador" ? "diretor" : perfil;
+  const pasta = location.pathname.split("/").at(-2);
+  if (pasta !== portal) { location.replace("../" + portal + "/index.html"); return; }
   preencherHeader();
   ajustarSidebar();
   { const t = obterPreferencias().tema; if (window.alternarTema) window.alternarTema(t === "escuro"); }
