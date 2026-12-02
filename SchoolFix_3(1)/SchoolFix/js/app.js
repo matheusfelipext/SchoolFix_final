@@ -71,7 +71,7 @@ function exigirLogin() {
  * - 204 → retorna null.
  */
 async function apiFetch(path, options = {}) {
-  return window.API_DEMO.chamar(path, options);   // banco local (js/dados.js)
+  return window.API_DEMO.chamar(path, options);   // banco local de demonstração
   // eslint-disable-next-line no-unreachable
   const headers = { Accept: "application/json", ...(options.headers || {}) };
   let body = options.body;

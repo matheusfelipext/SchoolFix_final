@@ -1,6 +1,6 @@
 /* reclamacoes.js — Lista de chamados + painel de detalhes.
 
-   GET  /api/chamados                 (lista; o Flask já filtra pelo perfil)
+   GET  /api/chamados                 (lista de todas as postagens para usuários autenticados)
    GET  /api/chamados/<id>            (detalhe com respostas e imagem)
    PUT  /api/chamados/<id>/status     (gestão)
    POST /api/chamados/<id>/respostas  (gestão)
@@ -17,9 +17,9 @@ const POR_PAGINA = 10;     // itens por página
 let chartStatus = null;
 
 const PERFIS_GESTAO = ["gestor", "coordenador", "diretor"];
-// A gestão vê a coluna "Autor" (7 colunas); aluno/professor só veem as próprias reclamações (6 colunas)
-const comAutor = () => PERFIS_GESTAO.includes(getUsuario()?.perfil);
-const colunasTabela = () => (comAutor() ? 7 : 6);
+// Todos os perfis autenticados veem autor (ou Anônimo), tipo e anexo.
+const comAutor = () => true;
+const colunasTabela = () => 7;
 
 document.addEventListener("DOMContentLoaded", async () => {
   configurarFiltros();
@@ -68,7 +68,7 @@ function renderizarTabela() {
 
   const filtradas = lista.filter((c) => {
     const okStatus = !filtroStatus || c.status === filtroStatus;
-    const texto = `${c.titulo} ${c.autor_nome || ""} ${c.protocolo} ${c.categoria}`.toLowerCase();
+    const texto = `${c.titulo} ${c.autor_nome || ""} ${c.protocolo} ${c.categoria} ${rotuloTipo(c)}`.toLowerCase();
     return okStatus && (!filtroTipo || tipoPostagem(c) === filtroTipo) && texto.includes(termo);
   });
 
@@ -79,8 +79,8 @@ function renderizarTabela() {
   const visiveis = filtradas.slice(inicio, inicio + POR_PAGINA);
   renderizarPaginacao(totalPaginas);
 
-  const unidade = filtroTipo ? "postagens" : "ocorrências";
-  const vazio = filtroTipo ? "Nenhuma postagem encontrada." : "Nenhuma ocorrência encontrada.";
+  const unidade = "postagens";
+  const vazio = filtroTipo ? "Nenhuma postagem deste tipo encontrada." : "Nenhuma postagem encontrada.";
   contagem.textContent = filtradas.length
     ? `Exibindo ${inicio + 1}-${inicio + visiveis.length} de ${filtradas.length} ${unidade}`
     : "";
@@ -88,10 +88,10 @@ function renderizarTabela() {
 
   tbody.innerHTML = visiveis.map((c) => `
     <tr class="${c.id === selecionadoId ? "linha-selecionada" : ""}">
-      <td><strong>${escapeHtml(c.titulo)}</strong><br><small class="text-muted">#${c.protocolo}${comAutor() ? ` · ${rotuloTipo(c)}` : ""}</small></td>
+      <td><strong>${escapeHtml(c.titulo)}</strong><br><small class="text-muted">#${c.protocolo} · ${rotuloTipo(c)}</small>${c.tem_imagem ? '<br><span class="badge-anexo"><i class="ti ti-photo" aria-hidden="true"></i> Imagem anexada</span>' : ""}</td>
       <td>${escapeHtml(c.categoria)}</td>
       <td>${badgePrioridade(c.prioridade)}</td>
-      ${comAutor() ? `<td>${escapeHtml(c.autor_nome || "—")}</td>` : ""}
+      <td>${escapeHtml(c.autor_nome || (c.anonimo ? "Anônimo" : "—"))}</td>
       <td>${badgeStatus(c.status)}</td>
       <td>${formatarData(c.criado_em)}</td>
       <td style="text-align:center">
@@ -118,7 +118,7 @@ function renderizarPaginacao(totalPaginas) {
 }
 
 function configurarFiltros() {
-  if (document.getElementById("filtros-tipo")) selecionarTipo("reclamacao");
+  if (document.getElementById("filtros-tipo")) selecionarTipo("");
   document.querySelectorAll("#filtros-tipo button").forEach((botao) => {
     botao.addEventListener("click", () => {
       selecionarTipo(botao.dataset.tipo);
@@ -154,13 +154,14 @@ async function abrirDetalhes(id) {
     const c = await apiFetch(`/api/chamados/${id}`);
     if (selecionadoId !== id) return;
     const set = (elId, txt) => { const el = document.getElementById(elId); if (el) el.textContent = txt; };
-    const podeGerir = PERFIS_GESTAO.includes(getUsuario()?.perfil);
+    const usuario = getUsuario();
+    const podeGerir = usuario?.perfil === "diretor" || usuario?.perfil === "coordenador" ||
+      (usuario?.perfil === "gestor" && c.area_id === usuario.area_id);
 
     set("detalhe-protocolo", `${rotuloTipo(c)} · #${c.protocolo}`);
     set("detalhe-titulo", c.titulo);
-    set("detalhe-meta", podeGerir
-      ? `Por ${c.autor_nome || "—"} • ${c.categoria} • Área: ${c.area || "—"} • ${formatarData(c.criado_em, true)}`
-      : `Categoria: ${c.categoria} • Setor responsável: ${c.area || "—"} • ${formatarData(c.criado_em, true)}`);
+    const autor = c.anonimo ? "Anônimo" : (c.autor_nome || "—");
+    set("detalhe-meta", `Por ${autor} • ${c.categoria} • Área: ${c.area || "—"} • ${formatarData(c.criado_em, true)}`);
     set("detalhe-descricao", c.descricao);
     document.getElementById("detalhe-badge-prioridade").innerHTML = badgePrioridade(c.prioridade);
     const selStatus = document.getElementById("detalhe-status");
@@ -169,13 +170,17 @@ async function abrirDetalhes(id) {
     if (badgeAtual) badgeAtual.innerHTML = badgeStatus(c.status);
 
     const img = document.getElementById("detalhe-imagem");
-    if (img) { img.style.display = c.imagem ? "block" : "none"; if (c.imagem) img.src = c.imagem; }
+    if (img) {
+      img.style.display = c.imagem ? "block" : "none";
+      if (c.imagem) img.src = c.imagem;
+      else img.removeAttribute("src");
+      img.alt = c.imagem ? `Imagem anexada à postagem: ${c.titulo}` : "";
+    }
 
     renderizarRespostas(c.respostas);
     if (painel.hasAttribute("tabindex") && matchMedia("(max-width: 1024px)").matches) painel.focus();
 
-    // Quem não é da gestão só lê
-    // aluno/professor só leem: esconde status e resposta oficial
+    // Todos podem consultar; somente a gestão responsável pode alterar o chamado.
     ["detalhe-status", "btn-atualizar-status", "texto-resposta", "btn-enviar-resposta"].forEach((id) => {
       const el = document.getElementById(id); if (!el) return;
       el.style.display = podeGerir ? "" : "none";

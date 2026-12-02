@@ -142,9 +142,7 @@
     db.notificacoes.push({ id: id(), usuario_id, tipo: tipo === "novo_chamado_urgente" ? "novo_chamado" : tipo, chamado_id, titulo, lida: false, criado_em: agora() });
   }
   const podeGerenciar = (c, u) => u.perfil === "diretor" || u.perfil === "coordenador" || (u.perfil === "gestor" && c.area_id === u.area_id);
-  const visiveis = (u) => db.chamados.filter((c) => PERFIS_GESTAO.includes(u.perfil) ? podeGerenciar(c, u) || u.perfil !== "gestor" : c.autor_id === u.id)
-                              .filter((c) => u.perfil !== "gestor" || c.area_id === u.area_id)
-                              .sort((a, b) => (a.criado_em < b.criado_em ? 1 : -1));
+  const visiveis = () => db.chamados.sort((a, b) => (a.criado_em < b.criado_em ? 1 : -1));
 
   // ---------------------------------------------------------------------------
   // Roteador: (método, caminho) → resposta
@@ -232,7 +230,6 @@
       if (!c) erro("Chamado não encontrado.", 404);
       if (!partes[2]) {
         if (metodo === "DELETE") { exigirDiretor(); db.chamados = db.chamados.filter((x) => x.id !== c.id); salvar(); return null; }
-        if (!(podeGerenciar(c, u) || c.autor_id === u.id)) erro("Você não tem acesso a este chamado.", 403);
         return chamadoParaApi(c, true);
       }
       if (partes[2] === "status") {
@@ -363,7 +360,7 @@
     ativo: true,
     reiniciar,
     async chamar(path, options = {}) {
-      await new Promise((r) => setTimeout(r, 120));           // pequena latência para parecer real
+      await new Promise((r) => setTimeout(r, 120));
       const metodo = (options.method || "GET").toUpperCase();
       let body = options.body;
       if (typeof body === "string") { try { body = JSON.parse(body); } catch { body = {}; } }

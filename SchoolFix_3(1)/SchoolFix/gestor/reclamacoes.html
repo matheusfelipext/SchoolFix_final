@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="description" content="SchoolFix — sistema de gestão de ocorrências escolares" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SchoolFix — Gestor · Todas Reclamações</title>
+    <title>SchoolFix — Gestor · Postagens da Escola</title>
     <link rel="stylesheet" href="../recursos/icones/tabler-icons.min.css" />
     <link rel="stylesheet" href="../css/fontes.css" />
     <link rel="stylesheet" href="../css/style.css" />
@@ -38,7 +38,7 @@
         </div>
         <nav class="nav-items" aria-label="Menu principal">
           <a class="nav-item" href="index.html"><i class="ti ti-home" aria-hidden="true"></i>Início</a>
-          <a class="nav-item" href="reclamacoes.html"><i class="ti ti-list" aria-hidden="true"></i>Todas Reclamações</a>
+          <a class="nav-item" href="reclamacoes.html"><i class="ti ti-list" aria-hidden="true"></i>Postagens da Escola</a>
           <a class="nav-item" href="nova-ocorrencia.html"><i class="ti ti-plus" aria-hidden="true"></i>Nova Ocorrência</a>
           <a class="nav-item" href="chat.html"><i class="ti ti-message-2" aria-hidden="true"></i>Chat Geral</a>
           <a class="nav-item" href="mensagens.html"><i class="ti ti-mail" aria-hidden="true"></i>Mensagens Diretas</a>
@@ -75,7 +75,7 @@
 
         <main class="content-area" id="conteudo">
           <section class="view active" id="view-reclamacoes">
-            <h1 class="card-title" style="font-size: 24px; margin-bottom: 16px">Todas as Reclamações</h1>
+            <h1 class="card-title" style="font-size: 24px; margin-bottom: 16px">Postagens da Escola</h1>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;"> 
 </div>
 
@@ -85,6 +85,11 @@
                   <i class="ti ti-search" aria-hidden="true"></i>
                   <input id="busca-reclamacoes" placeholder="Buscar por título, autor ou protocolo..." />
                 </div>
+                <div class="filter-tabs filtros-postagens" id="filtros-tipo" role="group" aria-label="Tipo de postagem">
+                  <button type="button" class="filter-tab active" data-tipo="" aria-pressed="true">Todas</button>
+                  <button type="button" class="filter-tab" data-tipo="reclamacao" aria-pressed="false">Reclamações</button>
+                  <button type="button" class="filter-tab" data-tipo="sugestao" aria-pressed="false">Sugestões</button>
+                </div>
                 <div class="filter-tabs" id="filtros-status">
                   <button class="filter-tab active" data-status="">Todos</button>
                   <button class="filter-tab" data-status="pendente">Pendente</button>
@@ -92,15 +97,18 @@
                   <button class="filter-tab" data-status="resolvido">Resolvido</button>
                 </div>
                 <div class="card" style="margin-top: 16px; padding: 16px">
-                  <table>
-                    <thead>
-                      <tr><th scope="col">Título</th><th scope="col">Categoria</th><th scope="col">Autor</th><th scope="col">Status</th><th scope="col">Data</th><th scope="col"></th></tr>
-                    </thead>
-                    <tbody id="tabela-reclamacoes">
-                      <tr><td colspan="6" style="text-align:center;color:var(--text-secondary);padding:20px;">Carregando...</td></tr>
-                    </tbody>
-<tfoot><tr><td colspan="9" class="tabela-rodape"><div class="paginacao-linha"><span id="contagem-reclamacoes"></span><nav class="paginacao" id="paginacao-reclamacoes" aria-label="Paginação"></nav></div></td></tr></tfoot>
-</table>
+                  <div class="tabela-scroll" tabindex="0" role="region" aria-label="Todas as reclamações e sugestões">
+                    <table>
+                      <caption class="visualmente-oculto">Reclamações e sugestões publicadas na escola</caption>
+                      <thead>
+                        <tr><th scope="col">Título</th><th scope="col">Categoria</th><th scope="col">Prioridade</th><th scope="col">Autor</th><th scope="col">Status</th><th scope="col">Data</th><th scope="col"><span class="visualmente-oculto">Ações</span></th></tr>
+                      </thead>
+                      <tbody id="tabela-reclamacoes">
+                        <tr><td colspan="7" style="text-align:center;color:var(--text-secondary);padding:20px;">Carregando...</td></tr>
+                      </tbody>
+                      <tfoot><tr><td colspan="7" class="tabela-rodape"><div class="paginacao-linha"><span id="contagem-reclamacoes"></span><nav class="paginacao" id="paginacao-reclamacoes" aria-label="Paginação"></nav></div></td></tr></tfoot>
+                    </table>
+                  </div>
                   <div style="width: 100%; max-width: 400px; margin: 20px auto;">
     <canvas id="graficoStatus"></canvas>
 </div>
@@ -117,6 +125,7 @@
                 <hr class="divider" />
                 <p class="section-label">Descrição do Problema</p>
                 <p class="desc" id="detalhe-descricao"></p>
+                <img class="detalhe-imagem" id="detalhe-imagem" alt="" style="display:none" />
                 <p class="section-label">Atualizar Status</p>
                 <select id="detalhe-status">
                   <option value="pendente">Pendente</option>

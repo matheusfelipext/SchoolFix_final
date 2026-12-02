@@ -8,7 +8,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("form-nova-ocorrencia");
   const inputImg = document.getElementById("oc-imagem");
 
-  if (inputImg) inputImg.addEventListener("change", previewImagem);
+  if (inputImg) {
+    const label = document.getElementById("file-label");
+    if (label) label.dataset.rotuloPadrao = label.innerHTML;
+    inputImg.addEventListener("change", previewImagem);
+  }
   form.addEventListener("submit", salvarOcorrencia);
 
   // Professor pode marcar "prioridade pedagógica"; para os demais o campo some
@@ -17,21 +21,34 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 function previewImagem(e) {
+  const input = e.target;
   const file = e.target.files[0];
   const label = document.getElementById("file-label");
   const preview = document.getElementById("img-preview");
   const container = document.getElementById("container-preview");
 
-  if (!file) { if (container) container.style.display = "none"; return; }
+  if (!file) { limparSelecaoImagem(input, label, preview, container); return; }
+  if (!file.type || !file.type.startsWith("image/")) {
+    toast("Selecione um arquivo de imagem válido.", "erro");
+    limparSelecaoImagem(input, label, preview, container);
+    return;
+  }
   if (file.size > TAMANHO_MAX_IMAGEM) {
     toast("Imagem muito grande (máx. 2 MB).", "erro");
-    e.target.value = "";
+    limparSelecaoImagem(input, label, preview, container);
     return;
   }
   if (label) label.innerHTML = `<strong>Arquivo selecionado:</strong> ${escapeHtml(file.name)}`;
   const reader = new FileReader();
   reader.onload = () => { if (preview && container) { preview.src = reader.result; container.style.display = "block"; } };
   reader.readAsDataURL(file);
+}
+
+function limparSelecaoImagem(input, label, preview, container) {
+  if (input) input.value = "";
+  if (container) container.style.display = "none";
+  if (preview) preview.removeAttribute("src");
+  if (label) label.innerHTML = label.dataset.rotuloPadrao || "<strong>Clique para selecionar uma imagem</strong> (máx. 2 MB)";
 }
 
 function lerImagemBase64(file) {
@@ -47,6 +64,13 @@ async function salvarOcorrencia(e) {
   e.preventDefault();
   const btn = e.target.querySelector("button[type=submit]");
   const file = document.getElementById("oc-imagem")?.files?.[0];
+
+  if (file && (!file.type || !file.type.startsWith("image/"))) {
+    return toast("Selecione um arquivo de imagem válido.", "erro");
+  }
+  if (file && file.size > TAMANHO_MAX_IMAGEM) {
+    return toast("Imagem muito grande (máx. 2 MB).", "erro");
+  }
 
   const tipo = document.getElementById("oc-tipo")?.value;
   if (tipo === "") return toast("Selecione um tipo de postagem.", "erro");

@@ -11,6 +11,12 @@
   -webkit-overflow-scrolling: touch;
 }
 
+.tabela-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -367,3 +373,26 @@ hr.divider {
 .paginacao .pagina { min-width: 32px; height: 32px; padding: 0 8px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-primary); border-radius: 8px; cursor: pointer; font: inherit; font-size: 13px; }
 .paginacao .pagina.ativo { background: var(--primary); color: #fff; border-color: var(--primary); }
 .paginacao .pagina:disabled { opacity: 0.4; cursor: default; }
+
+.badge-anexo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.detalhe-imagem {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  max-height: 360px;
+  height: auto;
+  object-fit: contain;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  margin-top: 10px;
+  background: var(--bg-page);
+}
