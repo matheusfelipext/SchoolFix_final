@@ -13,8 +13,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   configurarFormulario();
   document.getElementById("busca-usuarios").addEventListener("input", renderizar);
   document.getElementById("usuario-perfil").addEventListener("change", alternarCampoArea);
-  // cadastrar gestor exige área; esta versão não tem o campo → só os outros perfis
-  document.querySelector('#usuario-perfil option[value="gestor"]')?.remove();
   await carregarAreas();
   await carregarUsuarios();
 });
@@ -24,8 +22,8 @@ async function carregarAreas() {
     areas = await apiFetch("/api/areas");
     const selArea = document.getElementById("usuario-area");
     if (selArea) selArea.innerHTML =
-      '<option value="">Selecione a área...</option>' +
-      areas.map((a) => `<option value="${a.id}">${escapeHtml(a.nome)}</option>`).join("");
+      '<option value="" data-i18n="Selecione a área...">Selecione a área...</option>' +
+      areas.map((a) => `<option value="${a.id}">${escapeHtml(t(a.nome))}</option>`).join("");
   } catch (e) { toast(e.message, "erro"); }
 }
 
@@ -41,20 +39,20 @@ function renderizar() {
   const tbody = document.getElementById("tabela-usuarios");
   const termo = document.getElementById("busca-usuarios").value.toLowerCase();
   const lista = usuarios.filter((u) =>
-    `${u.nome} ${u.email} ${rotuloPerfil(u.perfil)} ${u.ativo ? "ativo" : "inativo"}`.toLowerCase().includes(termo));
+    `${u.nome} ${u.email} ${rotuloPerfil(u.perfil)} ${t(u.ativo ? "Ativo" : "Inativo")}`.toLowerCase().includes(termo));
 
   if (!lista.length) { tbody.innerHTML = linhaVazia(6, "Nenhum usuário encontrado."); return; }
   tbody.innerHTML = lista.map((u) => `
     <tr class="${u.ativo ? "" : "linha-inativa"}">
       <td><div class="avatar avatar-tabela">${escapeHtml(u.nome.charAt(0).toUpperCase())}</div></td>
-      <td><strong>${escapeHtml(u.nome)}</strong>${u.area_nome ? `<br><small class="text-muted">${escapeHtml(u.area_nome)}</small>` : ""}</td>
+      <td><strong>${escapeHtml(u.nome)}</strong>${u.area_nome ? `<br><small class="text-muted">${escapeHtml(t(u.area_nome))}</small>` : ""}</td>
       <td>${escapeHtml(u.email)}${u.matricula ? `<br><small class="text-muted">RA ${escapeHtml(u.matricula)}</small>` : ""}</td>
       <td><span class="role-badge role-${u.perfil === "diretor" ? "diretoria" : u.perfil}">${rotuloPerfil(u.perfil)}</span></td>
-      <td><span class="badge ${u.ativo ? "badge-ativo" : "badge-inativo"}">${u.ativo ? "Ativo" : "Inativo"}</span></td>
+      <td><span class="badge ${u.ativo ? "badge-ativo" : "badge-inativo"}">${t(u.ativo ? "Ativo" : "Inativo")}</span></td>
       <td style="text-align:center">
         <div class="acoes-tabela">
-          <button type="button" class="btn-tbl btn-tbl-edit" onclick="editarUsuario('${u.id}')"><i class="ti ti-pencil"></i> Editar</button>
-          ${u.ativo ? `<button type="button" class="btn-tbl btn-tbl-delete" onclick="desativarUsuario('${u.id}')"><i class="ti ti-user-off"></i> Desativar</button>` : ""}
+          <button type="button" class="btn-tbl btn-tbl-edit" onclick="editarUsuario('${u.id}')"><i class="ti ti-pencil"></i> <span data-i18n="Editar">Editar</span></button>
+          ${u.ativo ? `<button type="button" class="btn-tbl btn-tbl-delete" onclick="desativarUsuario('${u.id}')"><i class="ti ti-user-off"></i> <span data-i18n="Desativar">Desativar</span></button>` : ""}
         </div>
       </td>
     </tr>`).join("");
@@ -69,8 +67,8 @@ function configurarFormulario() {
   const form = document.getElementById("form-usuario");
   document.getElementById("btn-novo-usuario").onclick = () => {
     limparFormulario();
-    document.getElementById("form-usuario-titulo").textContent = "Novo Usuário";
-    const dica = document.getElementById("dica-senha"); if (dica) dica.textContent = "Obrigatória (mín. 6 caracteres)";
+    document.getElementById("form-usuario-titulo").textContent = t("Novo Usuário");
+    const dica = document.getElementById("dica-senha"); if (dica) dica.textContent = t("Obrigatória (mín. 6 caracteres)");
     form.style.display = "block";
     document.getElementById("usuario-nome").focus();
   };
@@ -91,6 +89,8 @@ async function salvarUsuario() {
   const senha = document.getElementById("usuario-senha").value;
   if (senha) dados.senha = senha;
 
+  if (dados.perfil !== "gestor") dados.area_id = null;
+  if (dados.perfil === "gestor" && !dados.area_id) return toast("Selecione a área do gestor.", "erro");
   if (!dados.nome || !dados.email) return toast("Preencha nome e e-mail.", "erro");
   if (!id && !senha) return toast("Informe uma senha para o novo usuário.", "erro");
 
@@ -129,15 +129,15 @@ window.editarUsuario = (id) => {
   st2.value = st2.querySelector('option[value="true"]') ? String(u.ativo) : (u.ativo ? "Ativo" : "Inativo");
   const ar2 = document.getElementById("usuario-area"); if (ar2) ar2.value = u.area_id || "";
   document.getElementById("usuario-senha").value = "";
-  const dica2 = document.getElementById("dica-senha"); if (dica2) dica2.textContent = "Deixe em branco para não alterar";
-  document.getElementById("form-usuario-titulo").textContent = "Editar Usuário";
+  const dica2 = document.getElementById("dica-senha"); if (dica2) dica2.textContent = t("Deixe em branco para não alterar");
+  document.getElementById("form-usuario-titulo").textContent = t("Editar Usuário");
   alternarCampoArea();
   document.getElementById("form-usuario").style.display = "block";
   window.scrollTo({ top: 0, behavior: "smooth" });
 };
 
 window.desativarUsuario = async (id) => {
-  if (!confirm("Desativar este usuário? Ele não conseguirá mais entrar, mas o histórico é mantido.")) return;
+  if (!confirm(t("Desativar este usuário? Ele não conseguirá mais entrar, mas o histórico é mantido."))) return;
   try {
     await apiFetch(`/api/usuarios/${id}`, { method: "DELETE" });
     toast("Usuário desativado.", "sucesso");

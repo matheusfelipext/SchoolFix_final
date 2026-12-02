@@ -37,7 +37,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 const tipoPostagem = (item) => item.tipo ?? "reclamacao";
-const rotuloTipo = (item) => tipoPostagem(item) === "sugestao" ? "Sugestão" : "Reclamação";
+const rotuloTipo = (item) => tipoPostagem(item) === "sugestao" ? t("Sugestão") : t("Reclamação");
 
 function selecionarTipo(tipo) {
   filtroTipo = tipo;
@@ -68,7 +68,7 @@ function renderizarTabela() {
 
   const filtradas = lista.filter((c) => {
     const okStatus = !filtroStatus || c.status === filtroStatus;
-    const texto = `${c.titulo} ${c.autor_nome || ""} ${c.protocolo} ${c.categoria} ${rotuloTipo(c)}`.toLowerCase();
+    const texto = `${c.titulo} ${c.autor_nome || ""} ${c.protocolo} ${t(c.categoria)} ${rotuloTipo(c)}`.toLowerCase();
     return okStatus && (!filtroTipo || tipoPostagem(c) === filtroTipo) && texto.includes(termo);
   });
 
@@ -79,24 +79,23 @@ function renderizarTabela() {
   const visiveis = filtradas.slice(inicio, inicio + POR_PAGINA);
   renderizarPaginacao(totalPaginas);
 
-  const unidade = "postagens";
   const vazio = filtroTipo ? "Nenhuma postagem deste tipo encontrada." : "Nenhuma postagem encontrada.";
   contagem.textContent = filtradas.length
-    ? `Exibindo ${inicio + 1}-${inicio + visiveis.length} de ${filtradas.length} ${unidade}`
+    ? t("Exibindo {inicio}-{fim} de {total} postagens", {inicio: inicio + 1, fim: inicio + visiveis.length, total: filtradas.length})
     : "";
   if (!visiveis.length) { tbody.innerHTML = linhaVazia(colunasTabela(), vazio); return; }
 
   tbody.innerHTML = visiveis.map((c) => `
     <tr class="${c.id === selecionadoId ? "linha-selecionada" : ""}">
-      <td><strong>${escapeHtml(c.titulo)}</strong><br><small class="text-muted">#${c.protocolo} · ${rotuloTipo(c)}</small>${c.tem_imagem ? '<br><span class="badge-anexo"><i class="ti ti-photo" aria-hidden="true"></i> Imagem anexada</span>' : ""}</td>
-      <td>${escapeHtml(c.categoria)}</td>
-      <td>${badgePrioridade(c.prioridade)}</td>
-      <td>${escapeHtml(c.autor_nome || (c.anonimo ? "Anônimo" : "—"))}</td>
-      <td>${badgeStatus(c.status)}</td>
-      <td>${formatarData(c.criado_em)}</td>
+      <td><strong>${escapeHtml(c.titulo)}</strong><br><small class="text-muted">#${c.protocolo} · ${rotuloTipo(c)}</small>${c.tem_imagem ? '<br><span class="badge-anexo"><i class="ti ti-photo" aria-hidden="true"></i> <span data-i18n="Imagem anexada">Imagem anexada</span></span>' : ""}</td>
+      <td data-rotulo="${t("Categoria")}">${escapeHtml(t(c.categoria))}</td>
+      <td data-rotulo="${t("Prioridade")}">${badgePrioridade(c.prioridade)}</td>
+      <td data-rotulo="${t("Autor")}">${escapeHtml(c.anonimo ? t("Anônimo") : c.autor_nome || "—")}</td>
+      <td data-rotulo="${t("Status")}">${badgeStatus(c.status)}</td>
+      <td data-rotulo="${t("Data")}">${formatarData(c.criado_em)}</td>
       <td style="text-align:center">
-        <button type="button" class="btn-tbl btn-tbl-edit" onclick="abrirDetalhes('${c.id}')" title="Ver detalhes">
-          <i class="ti ti-eye"></i> Ver
+        <button type="button" class="btn-tbl btn-tbl-edit" onclick="abrirDetalhes('${c.id}')" title="Ver detalhes" data-i18n-title="Ver detalhes">
+          <i class="ti ti-eye"></i> <span data-i18n="Ver">Ver</span>
         </button>
       </td>
     </tr>`).join("");
@@ -160,8 +159,8 @@ async function abrirDetalhes(id) {
 
     set("detalhe-protocolo", `${rotuloTipo(c)} · #${c.protocolo}`);
     set("detalhe-titulo", c.titulo);
-    const autor = c.anonimo ? "Anônimo" : (c.autor_nome || "—");
-    set("detalhe-meta", `Por ${autor} • ${c.categoria} • Área: ${c.area || "—"} • ${formatarData(c.criado_em, true)}`);
+    const autor = c.anonimo ? t("Anônimo") : (c.autor_nome || "—");
+    set("detalhe-meta", t("Por {autor} • {categoria} • Área: {area} • {data}", {autor, categoria: t(c.categoria), area: t(c.area || "—"), data: formatarData(c.criado_em, true)}));
     set("detalhe-descricao", c.descricao);
     document.getElementById("detalhe-badge-prioridade").innerHTML = badgePrioridade(c.prioridade);
     const selStatus = document.getElementById("detalhe-status");
@@ -174,7 +173,7 @@ async function abrirDetalhes(id) {
       img.style.display = c.imagem ? "block" : "none";
       if (c.imagem) img.src = c.imagem;
       else img.removeAttribute("src");
-      img.alt = c.imagem ? `Imagem anexada à postagem: ${c.titulo}` : "";
+      img.alt = c.imagem ? t("Imagem anexada à postagem: {titulo}", {titulo: c.titulo}) : "";
     }
 
     renderizarRespostas(c.respostas);
@@ -194,7 +193,7 @@ async function abrirDetalhes(id) {
 function renderizarRespostas(respostas) {
   const box = document.getElementById("lista-respostas");
   if (!respostas?.length) {
-    box.innerHTML = '<p class="td-vazio" style="padding:8px 0">Nenhum feedback enviado ainda.</p>';
+    box.innerHTML = '<p class="td-vazio" style="padding:8px 0" data-i18n="Nenhum feedback enviado ainda.">Nenhum feedback enviado ainda.</p>';
     return;
   }
   box.innerHTML = respostas.map((r) => `
@@ -217,6 +216,7 @@ function configurarAcoesDetalhe() {
       if (idx >= 0) lista[idx] = atualizado;
       renderizarTabela();
       desenharGrafico();
+      await abrirDetalhes(atualizado.id);
       toast("Status atualizado!", "sucesso");
     } catch (e) { toast(e.message, "erro"); }
   });
@@ -247,7 +247,7 @@ function desenharGrafico() {
   chartStatus = new Chart(canvas, {
     type: "doughnut",
     data: {
-      labels: ["Pendente", "Em Análise", "Resolvido"],
+      labels: ["Pendente", "Em Análise", "Resolvido"].map(k => t(k)),
       datasets: [{
         data: [cont("pendente"), cont("em_analise"), cont("resolvido")],
         backgroundColor: [cor("--danger"), cor("--warning"), cor("--success")],

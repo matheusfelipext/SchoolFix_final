@@ -38,15 +38,15 @@ function previewImagem(e) {
     limparSelecaoImagem(input, label, preview, container);
     return;
   }
-  if (label) label.innerHTML = `<strong>Arquivo selecionado:</strong> ${escapeHtml(file.name)}`;
+  if (label) label.innerHTML = `<strong data-i18n="Arquivo selecionado:">Arquivo selecionado:</strong> ${escapeHtml(file.name)}`;
   const reader = new FileReader();
-  reader.onload = () => { if (preview && container) { preview.src = reader.result; container.style.display = "block"; } };
+  reader.onload = () => { if (input.files[0] === file && preview && container) { preview.src = reader.result; container.hidden = false; } };
   reader.readAsDataURL(file);
 }
 
 function limparSelecaoImagem(input, label, preview, container) {
   if (input) input.value = "";
-  if (container) container.style.display = "none";
+  if (container) container.hidden = true;
   if (preview) preview.removeAttribute("src");
   if (label) label.innerHTML = label.dataset.rotuloPadrao || "<strong>Clique para selecionar uma imagem</strong> (máx. 2 MB)";
 }
@@ -91,7 +91,7 @@ async function salvarOcorrencia(e) {
   try {
     dados.imagem = file ? await lerImagemBase64(file) : null;
     const criado = await apiFetch("/api/chamados", { method: "POST", body: dados });
-    toast(`${tipo ? "Postagem publicada!" : "Ocorrência registrada!"} Protocolo #${criado.protocolo}`, "sucesso");
+    toast(t("Postagem publicada! Protocolo #{protocolo}", {protocolo: criado.protocolo}), "sucesso");
     setTimeout(() => (window.location.href = `${paginaReclamacoes()}?id=${criado.id}`), 900);
   } catch (err) {
     toast(err.message, "erro");

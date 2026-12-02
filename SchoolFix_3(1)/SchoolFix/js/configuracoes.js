@@ -5,6 +5,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   const u = getUsuario(); const ehDiretor = u?.perfil === "diretor";
   const $ = (id) => document.getElementById(id);
 
+  document.addEventListener("idiomaAlterado", () => {
+    if ($("perfil-cargo")) $("perfil-cargo").value = rotuloPerfil(u?.perfil);
+    if ($("pref-idioma")) salvarPreferencias({ idioma: I18n.idioma }).catch(e => toast(e.message, "erro"));
+  });
   // Meu perfil
   if ($("perfil-nome")) $("perfil-nome").value = u?.nome || "";
   if ($("perfil-email")) $("perfil-email").value = u?.email || "";
@@ -19,7 +23,16 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // Dados da instituição
   const campos = { "inst-nome": "nome_escola", "inst-endereco": "endereco", "inst-telefone": "telefone", "inst-email": "email_contato" };
-  try { const cfg = await apiFetch("/api/configuracoes"); for (const [id, k] of Object.entries(campos)) { if ($(id)) { $(id).value = cfg[k] || ""; $(id).disabled = !ehDiretor; } } } catch {}
+  const camposInstituicao = Object.entries(campos).filter(([id]) => $(id));
+  if (camposInstituicao.length) {
+    camposInstituicao.forEach(([id]) => { $(id).disabled = true; });
+    apiFetch("/api/configuracoes").then(cfg => {
+      camposInstituicao.forEach(([id, chave]) => {
+        $(id).value = cfg[chave] || "";
+        $(id).disabled = !ehDiretor;
+      });
+    }).catch(e => toast(e.message, "erro"));
+  }
   if ($("btn-salvar-instituicao")) { $("btn-salvar-instituicao").style.display = ehDiretor ? "" : "none";
     $("btn-salvar-instituicao").onclick = async () => {
       const body = {}; for (const [id, k] of Object.entries(campos)) body[k] = $(id).value.trim();

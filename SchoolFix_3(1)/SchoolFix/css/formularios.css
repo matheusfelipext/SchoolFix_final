@@ -230,3 +230,13 @@ textarea.form-control {
 }
 .switch-label input:checked + .switch-slider { background: var(--primary); }
 .switch-label input:checked + .switch-slider::after { transform: translateX(20px); }
+
+.formulario-ocorrencia { width: 100%; max-width: 44rem; margin-inline: auto; }
+.form-header h1 { margin: 0 0 .4rem; font-family: "Poppins", sans-serif; font-size: 1.4rem; color: var(--text-primary); }
+.formulario-ocorrencia .botao-publicar { width: 100%; min-height: 44px; }
+.formulario-ocorrencia .file-upload-box { position: relative; }
+.formulario-ocorrencia .file-upload-box input[type=file] {
+  display: block; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;
+}
+.file-upload-box:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; }
+#file-label { color: var(--text-secondary); overflow-wrap: anywhere; }

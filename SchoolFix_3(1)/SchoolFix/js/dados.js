@@ -1,17 +1,7 @@
-/* ============================================================================
-   dados.js — BANCO LOCAL (localStorage). Substitui a API: tudo é salvo no navegador.
-
-   Quando o site é aberto direto do arquivo (file://) ou com ?demo=1, este
-   arquivo assume o papel da API Flask: responde às mesmas rotas (/api/...)
-   com dados de exemplo guardados no localStorage do navegador.
-
-   Serve para apresentar o sistema em qualquer computador, mesmo sem internet
-   e sem o back-end rodando. Com o site publicado (https://...), este arquivo
-   não faz nada e o api.js fala com o Flask normalmente.
-
-   Para zerar os dados da demonstração: botão "Reiniciar demonstração" no login
-   ou, no console, localStorage.removeItem("schoolfix_demo_db").
-   ========================================================================== */
+/* Dados da demonstração do SchoolFix.
+   As abas desta origem compartilham a base no localStorage. Cada aba mantém a sua
+   sessão no sessionStorage. A prévia estática usa esta base para as rotas /api/.
+*/
 (function () {
 
 
@@ -123,7 +113,7 @@
   class ErroApi extends Error { constructor(msg, status) { super(msg); this.status = status; } }
   const erro = (msg, status = 400) => { throw new ErroApi(msg, status); };
   const PERFIS_GESTAO = ["gestor", "coordenador", "diretor"];
-  const ROTULO_STATUS = { pendente: "Pendente", em_analise: "Em análise", resolvido: "Resolvido" };
+  const ROTULO_STATUS = { pendente: "Pendente", em_analise: "Em Análise", resolvido: "Resolvido" };
 
   const usuarioParaApi = (u) => { const { senha, ...resto } = u; return resto; };
   const chamadoParaApi = (c, completo = false) => {
@@ -306,7 +296,7 @@
           if ((body.senha || "").length < 6) erro("Informe uma senha com pelo menos 6 caracteres.");
           if (db.usuarios.some((x) => x.email === body.email.toLowerCase())) erro("Já existe um usuário com esse e-mail.", 409);
           const area = body.perfil === "gestor" ? db.areas.find((a) => a.id === body.area_id) : null;
-          if (body.perfil === "gestor" && !area) erro("Gestor precisa de uma area_id.");
+          if (body.perfil === "gestor" && !area) erro("Selecione a área do gestor.");
           if (body.matricula && db.usuarios.some((x) => x.matricula === String(body.matricula))) erro("Já existe um usuário com essa matrícula.", 409);
           const n = { id: "u-" + id().slice(0, 8), nome: body.nome.trim(), email: body.email.toLowerCase(), matricula: body.matricula ? String(body.matricula) : null, senha: body.senha, perfil: body.perfil,
                       area_id: area?.id || null, area_nome: area?.nome || null, ativo: body.ativo !== false, preferencias: copia(PREFS), criado_em: agora() };
@@ -322,7 +312,7 @@
       if ("matricula" in body) x.matricula = body.matricula ? String(body.matricula) : null;
       if ("perfil" in body) x.perfil = body.perfil;
       if ("ativo" in body) { if (x.id === dir.id && !body.ativo) erro("Você não pode desativar a própria conta."); x.ativo = !!body.ativo; }
-      if (x.perfil === "gestor") { const a = db.areas.find((a) => a.id === (body.area_id ?? x.area_id)); if (!a) erro("Gestor precisa de uma area_id."); x.area_id = a.id; x.area_nome = a.nome; }
+      if (x.perfil === "gestor") { const a = db.areas.find((a) => a.id === (body.area_id ?? x.area_id)); if (!a) erro("Selecione a área do gestor."); x.area_id = a.id; x.area_nome = a.nome; }
       else { x.area_id = null; x.area_nome = null; }
       if (body.senha) x.senha = body.senha;
       salvar(); return usuarioParaApi(x);
@@ -364,9 +354,17 @@
       const metodo = (options.method || "GET").toUpperCase();
       let body = options.body;
       if (typeof body === "string") { try { body = JSON.parse(body); } catch { body = {}; } }
-      const token = localStorage.getItem("schoolfix_token");
-      try { return copia(tratar(metodo, path, body || {}, token) ?? null); }
+      const token = sessionStorage.getItem("schoolfix_token");
+      const executar = () => {
+        carregar();
+        return copia(tratar(metodo, path, body || {}, token) ?? null);
+      };
+      try {
+        if (window.navigator?.locks) return await window.navigator.locks.request(CHAVE, executar);
+        return executar();
+      }
       catch (e) {
+        if (e.name === "QuotaExceededError") throw new Error("O armazenamento do navegador está cheio. Tente uma foto menor.");
         if (e instanceof ErroApi) { if (e.status === 401 && !path.includes("/auth/login") && window.logout) window.logout(false); throw new Error(e.message); }
         console.error("[demo]", e); throw new Error("Erro interno da demonstração.");
       }

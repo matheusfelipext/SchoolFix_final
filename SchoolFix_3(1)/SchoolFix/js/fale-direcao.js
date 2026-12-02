@@ -21,8 +21,8 @@ async function iniciar() {
     const contatos = await apiFetch("/api/usuarios/contatos");
     const diretor = contatos.find((c) => c.perfil === "diretor");
     if (!diretor) {
-      lista.innerHTML = '<div class="notif-vazio">Nenhum diretor cadastrado no momento.</div>';
-      document.getElementById("fd-mensagens").innerHTML = '<p class="td-vazio">Canal indisponível.</p>';
+      lista.innerHTML = '<div class="notif-vazio" data-i18n="Nenhum diretor cadastrado no momento.">Nenhum diretor cadastrado no momento.</div>';
+      document.getElementById("fd-mensagens").innerHTML = '<p class="td-vazio" data-i18n="Canal indisponível.">Canal indisponível.</p>';
       return;
     }
     const conv = await apiFetch("/api/conversas", { method: "POST", body: { destinatario_id: diretor.id } });
@@ -30,18 +30,18 @@ async function iniciar() {
 
     lista.innerHTML = `
       <div class="conv-item active">
-        <div class="conv-topo"><strong>Direção — ${escapeHtml(conv.outro_nome)}</strong></div>
-        <p id="fd-ultima">${escapeHtml(conv.ultima_mensagem || "Conversa iniciada")}</p>
+        <div class="conv-topo"><strong>${escapeHtml(t("Direção — {nome}", {nome: conv.outro_nome}))}</strong></div>
+        <p id="fd-ultima">${escapeHtml(conv.ultima_mensagem || t("Conversa iniciada"))}</p>
       </div>`;
-    document.getElementById("fd-titulo").textContent = `Direção — ${conv.outro_nome}`;
-    document.getElementById("fd-sub").textContent = `${rotuloPerfil(conv.outro_perfil)} · Mensagem direta`;
+    document.getElementById("fd-titulo").textContent = t("Direção — {nome}", {nome: conv.outro_nome});
+    document.getElementById("fd-sub").textContent = `${rotuloPerfil(conv.outro_perfil)} · ${t("Mensagem direta")}`;
     document.getElementById("fd-input").disabled = false;
     document.getElementById("fd-enviar").disabled = false;
 
     await buscarMensagens(true);
     timer = setInterval(() => buscarMensagens(false), 4000);
   } catch (e) {
-    lista.innerHTML = `<div class="notif-vazio">${escapeHtml(e.message)}</div>`;
+    lista.innerHTML = `<div class="notif-vazio">${escapeHtml(t(e.message))}</div>`;
   }
 }
 
@@ -49,8 +49,8 @@ function boasVindas() {
   const nome = (getUsuario()?.nome || "").split(" ")[0];
   return `
     <article class="msg msg-boas-vindas">
-      <div class="msg-topo"><strong>Direção</strong></div>
-      <p>Olá${nome ? " " + escapeHtml(nome) : ""}. Como podemos ajudar? Suas mensagens neste canal são tratadas com total sigilo.</p>
+      <div class="msg-topo"><strong data-i18n="Direção">Direção</strong></div>
+      <p>${escapeHtml(t("Olá{nome}. Como podemos ajudar? Suas mensagens neste canal são tratadas com total sigilo.", {nome: nome ? " " + nome : ""}))}</p>
     </article>`;
 }
 
@@ -69,7 +69,7 @@ async function buscarMensagens(inicial) {
     const meuId = getUsuario()?.id;
     box.insertAdjacentHTML("beforeend", msgs.map((m) => `
       <article class="msg ${m.autor_id === meuId ? "msg-minha" : ""}">
-        <div class="msg-topo"><strong>${escapeHtml(m.autor_id === meuId ? "Você" : m.autor_nome)}</strong><span>${formatarHora(m.criado_em)}</span></div>
+        <div class="msg-topo"><strong>${escapeHtml(m.autor_id === meuId ? t("Você") : m.autor_nome)}</strong><span>${formatarHora(m.criado_em)}</span></div>
         <p>${escapeHtml(m.texto)}</p>
       </article>`).join(""));
     ultimaEm = msgs[msgs.length - 1].criado_em;
@@ -77,7 +77,7 @@ async function buscarMensagens(inicial) {
     if (ultima) ultima.textContent = msgs[msgs.length - 1].texto;
     box.scrollTop = box.scrollHeight;
   } catch (e) {
-    if (inicial) box.innerHTML = `<p class="td-vazio">${escapeHtml(e.message)}</p>`;
+    if (inicial) box.innerHTML = `<p class="td-vazio">${escapeHtml(t(e.message))}</p>`;
   }
 }
 

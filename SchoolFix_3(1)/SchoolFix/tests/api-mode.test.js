@@ -116,7 +116,7 @@ test("every user portal exposes the shared list, suggestion filter, image detail
 test("image selection rejects non-images and oversized files, and clears stale preview", () => {
   const label = { dataset: { rotuloPadrao: "<strong>Selecione uma imagem</strong>" }, innerHTML: "Arquivo anterior" };
   const preview = { src: "data:image/png;base64,old", removeAttribute(name) { if (name === "src") this.src = ""; } };
-  const container = { style: { display: "block" } };
+  const container = { hidden: false };
   const elements = { "file-label": label, "img-preview": preview, "container-preview": container };
   const mensagens = [];
   class FileReaderFake {
@@ -135,7 +135,7 @@ test("image selection rejects non-images and oversized files, and clears stale p
   const pdf = entrada({ name: "documento.pdf", type: "application/pdf", size: 20 });
   contexto.previewImagem({ target: pdf });
   assert.equal(pdf.value, "");
-  assert.equal(container.style.display, "none");
+  assert.equal(container.hidden, true);
   assert.equal(preview.src, "");
   assert.equal(label.innerHTML, label.dataset.rotuloPadrao);
 
@@ -147,6 +147,6 @@ test("image selection rejects non-images and oversized files, and clears stale p
   const imagem = entrada({ name: "foto.png", type: "image/png", size: 1024 });
   contexto.previewImagem({ target: imagem });
   assert.equal(preview.src, "data:image/png;base64,valid");
-  assert.equal(container.style.display, "block");
+  assert.equal(container.hidden, false);
   assert.match(label.innerHTML, /foto\.png/);
 });

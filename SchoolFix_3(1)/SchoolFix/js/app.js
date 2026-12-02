@@ -1,25 +1,5 @@
-/* ============================================================================
-   api.js — Núcleo compartilhado do front-end SchoolFix.
-
-   Inclua este arquivo em TODAS as páginas, ANTES dos scripts da página.
-   Ele substitui os antigos api-config.js, auth.js, auth-header.js e script.js
-   (que se sobrepunham e usavam chaves/URLs diferentes entre si).
-
-   O que ele faz:
-     1. Descobre a URL da API (local ou Render).
-     2. Guarda/recupera token e usuário no localStorage (UMA chave para cada).
-     3. apiFetch(): centraliza todas as chamadas HTTP (token, JSON, erros, 401).
-     4. Helpers de interface: escapeHtml, datas, badges, toast.
-     5. Ao carregar a página: exige login, preenche header, marca menu ativo,
-        esconde itens que o perfil não pode ver e carrega o sininho.
-   ========================================================================== */
-
-// ---------------------------------------------------------------------------
-// 1. URL da API
-// ---------------------------------------------------------------------------
-// Abrindo o site localmente (Live Server, file://) → Flask local.
-// Publicado (Netlify, GitHub Pages...) → backend no Render.
-// Para forçar outra URL sem editar o código: localStorage.setItem("schoolfix_api", "http://...")
+/* Núcleo dos portais SchoolFix: sessão por aba, dados da demonstração, navegação,
+   notificações, datas e rótulos. API_BASE_URL é mantida para compatibilidade. */
 const API_BASE_URL = (() => {
   const forcada = localStorage.getItem("schoolfix_api");
   if (forcada) return forcada.replace(/\/$/, "");
@@ -34,25 +14,42 @@ const API_BASE_URL = (() => {
 const CHAVE_TOKEN = "schoolfix_token";
 const CHAVE_USUARIO = "schoolfix_usuario";
 
-function getToken() { return localStorage.getItem(CHAVE_TOKEN); }
-function setToken(t) { localStorage.setItem(CHAVE_TOKEN, t); }
+// Migra a sessão da versão anterior uma vez. A base da demonstração continua compartilhada nesta origem.
+if (!sessionStorage.getItem(CHAVE_TOKEN) && localStorage.getItem(CHAVE_TOKEN) && localStorage.getItem(CHAVE_USUARIO)) {
+  sessionStorage.setItem(CHAVE_TOKEN, localStorage.getItem(CHAVE_TOKEN));
+  sessionStorage.setItem(CHAVE_USUARIO, localStorage.getItem(CHAVE_USUARIO));
+}
+localStorage.removeItem(CHAVE_TOKEN);
+localStorage.removeItem(CHAVE_USUARIO);
+
+function getToken() { return sessionStorage.getItem(CHAVE_TOKEN); }
+function setToken(token) { sessionStorage.setItem(CHAVE_TOKEN, token); }
 function getUsuario() {
-  try { return JSON.parse(localStorage.getItem(CHAVE_USUARIO) || "null"); }
+  try { return JSON.parse(sessionStorage.getItem(CHAVE_USUARIO) || "null"); }
   catch { return null; }
 }
-function setUsuario(u) { localStorage.setItem(CHAVE_USUARIO, JSON.stringify(u)); }
-
+function setUsuario(usuario) { sessionStorage.setItem(CHAVE_USUARIO, JSON.stringify(usuario)); }
+function encerrarSessao() {
+  sessionStorage.removeItem(CHAVE_TOKEN);
+  sessionStorage.removeItem(CHAVE_USUARIO);
+}
 function logout(perguntar = true) {
-  if (perguntar && !confirm("Deseja realmente sair da sua conta?")) return;
-  localStorage.removeItem(CHAVE_TOKEN);
-  localStorage.removeItem(CHAVE_USUARIO);
+  if (perguntar && !confirm(t("Deseja realmente sair da sua conta?"))) return;
+  encerrarSessao();
   window.location.href = "../index.html";
 }
 
 /** Redireciona para o login se não houver sessão. Retorna true se está logado. */
 function exigirLogin() {
-  if (!getToken() || !getUsuario()) {
+  const usuario = getUsuario();
+  if (!getToken() || !usuario) {
     window.location.replace("../index.html");
+    return false;
+  }
+  const portal = usuario.perfil === "coordenador" ? "diretor" : usuario.perfil;
+  const pasta = window.location.pathname.split("/").at(-2);
+  if (["aluno","professor","gestor","diretor"].includes(portal) && pasta !== portal) {
+    window.location.replace("../" + portal + "/index.html");
     return false;
   }
   return true;
@@ -61,44 +58,9 @@ function exigirLogin() {
 // ---------------------------------------------------------------------------
 // 3. Cliente HTTP
 // ---------------------------------------------------------------------------
-/**
- * apiFetch("/api/chamados")                         → GET
- * apiFetch("/api/chamados", { method: "POST", body: {...} })  (body pode ser objeto)
- *
- * - Adiciona Authorization: Bearer <token> automaticamente.
- * - 401 (token expirado/inválido) → faz logout.
- * - Erro HTTP → lança Error com a mensagem `erro` que o Flask devolveu.
- * - 204 → retorna null.
- */
+/** Nesta branch de apresentação, as rotas são respondidas pelo serviço local de dados.js. */
 async function apiFetch(path, options = {}) {
-  return window.API_DEMO.chamar(path, options);   // banco local de demonstração
-  // eslint-disable-next-line no-unreachable
-  const headers = { Accept: "application/json", ...(options.headers || {}) };
-  let body = options.body;
-  if (body && typeof body === "object" && !(body instanceof FormData)) {
-    headers["Content-Type"] = "application/json";
-    body = JSON.stringify(body);
-  }
-  const token = getToken();
-  if (token) headers.Authorization = "Bearer " + token;
-
-  let res;
-  try {
-    res = await fetch(API_BASE_URL + path, { ...options, headers, body });
-  } catch {
-    throw new Error("Não foi possível conectar ao servidor. Verifique se o back-end está rodando.");
-  }
-
-  if (res.status === 401) {
-    if (!path.startsWith("/api/auth/login")) logout(false);
-    const e = await res.json().catch(() => ({}));
-    throw new Error(e.erro || "Sessão expirada.");
-  }
-  if (res.status === 204) return null;
-
-  const dados = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(dados.erro || `Erro ${res.status} na requisição.`);
-  return dados;
+  return window.API_DEMO.chamar(path, options);
 }
 
 // ---------------------------------------------------------------------------
@@ -118,7 +80,7 @@ const PREFERENCIAS_PADRAO = {
 };
 function obterPreferencias() {
   const p = getUsuario()?.preferencias || {};
-  return { ...PREFERENCIAS_PADRAO, ...p, notificacoes: { ...PREFERENCIAS_PADRAO.notificacoes, ...(p.notificacoes || {}) } };
+  return { ...PREFERENCIAS_PADRAO, ...p, idioma: I18n.idioma, notificacoes: { ...PREFERENCIAS_PADRAO.notificacoes, ...(p.notificacoes || {}) } };
 }
 async function salvarPreferencias(parcial) {
   const prefs = await apiFetch("/api/auth/me/preferencias", { method: "PUT", body: parcial });
@@ -151,15 +113,15 @@ const ROTULO_PERFIL = { aluno: "Aluno", professor: "Professor", gestor: "Gestor"
 function badgeStatus(status) {
   const s = status || "pendente";
   const classe = { pendente: "badge-pendente", em_analise: "badge-analise", resolvido: "badge-resolvido" }[s] || "badge-pendente";
-  return `<span class="badge ${classe}">${ROTULO_STATUS[s] || escapeHtml(s)}</span>`;
+  return `<span class="badge ${classe}" data-i18n="${escapeHtml(ROTULO_STATUS[s] || s)}">${escapeHtml(t(ROTULO_STATUS[s] || s))}</span>`;
 }
 
 function badgePrioridade(p) {
   const prio = p || "media";
-  return `<span class="badge-prio badge-${prio}">${ROTULO_PRIORIDADE[prio] || escapeHtml(prio)}</span>`;
+  return `<span class="badge-prio badge-${escapeHtml(prio)}" data-i18n="${escapeHtml(ROTULO_PRIORIDADE[prio] || prio)}">${escapeHtml(t(ROTULO_PRIORIDADE[prio] || prio))}</span>`;
 }
 
-function rotuloPerfil(p) { return ROTULO_PERFIL[p] || (p ? p.charAt(0).toUpperCase() + p.slice(1) : "—"); }
+function rotuloPerfil(p) { return (ROTULO_PERFIL[p] && t(ROTULO_PERFIL[p])) || (p ? p.charAt(0).toUpperCase() + p.slice(1) : "—"); }
 
 /** Mensagem flutuante no canto (substitui os alert()). tipo: sucesso | erro | info */
 function toast(mensagem, tipo = "info", ms = 3200) {
@@ -171,7 +133,7 @@ function toast(mensagem, tipo = "info", ms = 3200) {
   }
   const el = document.createElement("div");
   el.className = `toast toast-${tipo}`;
-  el.textContent = mensagem;
+  I18n.marcar(el, mensagem);
   area.appendChild(el);
   setTimeout(() => el.classList.add("show"), 10);
   setTimeout(() => { el.classList.remove("show"); setTimeout(() => el.remove(), 300); }, ms);
@@ -179,7 +141,7 @@ function toast(mensagem, tipo = "info", ms = 3200) {
 
 /** Estado de carregamento/vazio dentro de um <tbody>. */
 function linhaVazia(colunas, texto) {
-  return `<tr><td colspan="${colunas}" class="td-vazio">${escapeHtml(texto)}</td></tr>`;
+  return `<tr><td colspan="${colunas}" class="td-vazio">${escapeHtml(t(texto))}</td></tr>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -194,12 +156,12 @@ const PAGINAS_POR_PERFIL = {
 function preencherHeader() {
   const u = getUsuario();
   if (!u) return;
-  const nome = u.nome || u.email || "Usuário";
-  const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+  const nome = u.nome || u.email || t("Usuário");
+  const set = (id, txt) => { const el = document.getElementById(id); if (el) { delete el.dataset.i18n; el.textContent = txt; } };
   set("user-nome", nome);
   set("user-role", rotuloPerfil(u.perfil));
   set("user-avatar", nome.charAt(0).toUpperCase());
-  set("greeting-title", `Olá, ${nome.split(" ")[0]}!`);
+  set("greeting-title", t("Olá, {nome}!", {nome: nome.split(" ")[0]}));
 
   // Qualquer elemento com data-usuario="nome|primeiro-nome|inicial|email|matricula|perfil"
   // recebe o dado da conta (usado nas páginas de aluno e professor).
@@ -234,7 +196,7 @@ async function carregarNomeEscola() {
   if (!el) return;
   try {
     const cfg = await apiFetch("/api/configuracoes");
-    if (cfg.nome_escola) el.textContent = cfg.nome_escola;
+    if (cfg.nome_escola) { delete el.dataset.i18n; el.textContent = cfg.nome_escola; }
   } catch { /* mantém o texto padrão do HTML */ }
 }
 
@@ -256,21 +218,21 @@ async function abrirNotificacoes() {
   painel.style.display = aberto ? "none" : "block";
   if (aberto) return;
 
-  painel.innerHTML = '<div class="notif-vazio">Carregando...</div>';
+  painel.innerHTML = '<div class="notif-vazio" data-i18n="Carregando...">Carregando...</div>';
   try {
     const lista = await apiFetch("/api/notificacoes");
     if (!lista.length) {
-      painel.innerHTML = '<div class="notif-vazio">Nenhuma notificação.</div>';
+      painel.innerHTML = '<div class="notif-vazio" data-i18n="Nenhuma notificação.">Nenhuma notificação.</div>';
       return;
     }
     painel.innerHTML = `
       <div class="notif-topo">
-        <strong>Notificações</strong>
-        <button type="button" class="link-action" id="notif-ler-todas">Marcar todas como lidas</button>
+        <strong data-i18n="Notificações">Notificações</strong>
+        <button type="button" class="link-action" id="notif-ler-todas" data-i18n="Marcar todas como lidas">Marcar todas como lidas</button>
       </div>
       ${lista.map((n) => `
         <div class="notif-item ${n.lida ? "" : "nao-lida"}" data-id="${n.id}" data-chamado="${n.chamado_id || ""}">
-          <span class="notif-titulo">${escapeHtml(n.titulo)}</span>
+          <span class="notif-titulo">${escapeHtml(tituloNotificacao(n))}</span>
           <span class="notif-data">${formatarData(n.criado_em, true)}</span>
         </div>`).join("")}`;
 
@@ -290,9 +252,30 @@ async function abrirNotificacoes() {
       };
     });
   } catch (e) {
-    painel.innerHTML = `<div class="notif-vazio">${escapeHtml(e.message)}</div>`;
+    painel.innerHTML = `<div class="notif-vazio">${escapeHtml(t(e.message))}</div>`;
   }
 }
+
+function tituloNotificacao(n) {
+  const titulo = n.titulo || "";
+  const modelos = {
+    novo_chamado_urgente: [/^URGENTE em (.*?): ([\s\S]*)$/, "URGENTE em {area}: {titulo}", ([, area, titulo]) => ({area: t(area), titulo})],
+    novo_chamado: [/^Novo chamado \((.*?)\) em (.*?): ([\s\S]*)$/, "Novo chamado ({prioridade}) em {area}: {titulo}", ([, p, area, titulo]) => ({prioridade: t(ROTULO_PRIORIDADE[p] || p), area: t(area), titulo})],
+    status_atualizado: [/^Seu chamado "([\s\S]*)" mudou para: (.*)$/, 'Seu chamado "{titulo}" mudou para: {status}', ([, titulo, status]) => ({titulo, status: t(status)})],
+    nova_resposta: [/^Seu chamado "([\s\S]*)" recebeu uma resposta oficial\.$/, 'Seu chamado "{titulo}" recebeu uma resposta oficial.', ([, titulo]) => ({titulo})],
+    nova_mensagem: [/^Nova mensagem de (.*)$/, "Nova mensagem de {nome}", ([, nome]) => ({nome})],
+  };
+  const modelo = modelos[n.tipo];
+  const partes = modelo && titulo.match(modelo[0]);
+  return partes ? t(modelo[1], modelo[2](partes)) : titulo;
+}
+
+document.addEventListener("idiomaAlterado", () => {
+  if (!getUsuario()) return;
+  preencherHeader();
+  const painel = document.getElementById("notif-painel");
+  if (painel?.style.display === "block") { painel.style.display = "none"; abrirNotificacoes(); }
+});
 
 function configurarNotificacoes() {
   const btn = document.getElementById("notif-btn");

@@ -38,8 +38,7 @@ function mostrarPerfil() {
   document.querySelectorAll("[data-extra]").forEach((el) => {
     const chave = el.dataset.extra;
     const valor = extras[chave] || (chave === "social" ? primeiroNome : "");
-    if (valor) el.textContent = valor;
-    else if (chave === "email2") el.textContent = "—";   // opcional: sem valor, não inventa nada
+    el.textContent = valor || "—";
   });
 }
 
@@ -56,7 +55,7 @@ function configurarEdicao() {
   $("matricula").value = u.matricula || "";
   $("email").value = u.email || "";
 
-  // Editáveis: o que foi salvo antes; senão o valor que já está no HTML (exemplo)
+  // Os campos de contato são isolados pelo identificador da conta.
   $("social").value = extras.social ?? (u.nome || "").split(" ")[0];   // sem nada salvo: primeiro nome
   if (extras.telefone != null) $("telefone").value = extras.telefone;
   if (extras.email2 != null) $("email2").value = extras.email2;

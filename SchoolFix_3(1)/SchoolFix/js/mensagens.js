@@ -22,19 +22,19 @@ async function carregarConversas() {
   const box = document.getElementById("lista-conversas");
   try {
     const conversas = await apiFetch("/api/conversas");
-    if (!conversas.length) { box.innerHTML = '<div class="notif-vazio">Nenhuma conversa. Clique em + para iniciar.</div>'; return; }
+    if (!conversas.length) { box.innerHTML = '<div class="notif-vazio" data-i18n="Nenhuma conversa. Clique em + para iniciar.">Nenhuma conversa. Clique em + para iniciar.</div>'; return; }
     box.innerHTML = conversas.map((c) => `
       <div class="conv-item ${c.id === conversaAtivaId ? "active" : ""}" data-id="${c.id}" data-nome="${escapeHtml(c.outro_nome)}" data-perfil="${c.outro_perfil}">
         <div class="conv-topo">
           <strong>${escapeHtml(c.outro_nome)}</strong>
           ${c.nao_lidas ? `<span class="conv-badge">${c.nao_lidas}</span>` : ""}
         </div>
-        <p>${escapeHtml(c.ultima_mensagem || "Conversa iniciada")}</p>
+        <p>${escapeHtml(c.ultima_mensagem || t("Conversa iniciada"))}</p>
       </div>`).join("");
     box.querySelectorAll(".conv-item").forEach((el) =>
       el.addEventListener("click", () => abrirConversa(el.dataset.id, el.dataset.nome, el.dataset.perfil)));
   } catch (e) {
-    box.innerHTML = `<div class="notif-vazio">${escapeHtml(e.message)}</div>`;
+    box.innerHTML = `<div class="notif-vazio">${escapeHtml(t(e.message))}</div>`;
   }
 }
 
@@ -46,7 +46,7 @@ function abrirConversa(id, nome, perfil) {
     if (el.dataset.id === id) el.querySelector(".conv-badge")?.remove();
   });
   document.getElementById("conversa-header").innerHTML =
-    `<h3>${escapeHtml(nome)}</h3><p>${rotuloPerfil(perfil)} · Mensagem direta</p>`;
+    `<h3>${escapeHtml(nome)}</h3><p>${rotuloPerfil(perfil)} · ${t("Mensagem direta")}</p>`;
   document.getElementById("conversa-input").disabled = false;
   document.getElementById("conversa-enviar").disabled = false;
   document.getElementById("conversa-mensagens").innerHTML = '<p class="td-vazio">Carregando...</p>';
@@ -65,7 +65,7 @@ async function buscarMensagens(inicial) {
     const msgs = await apiFetch(`/api/conversas/${idNaHora}/mensagens${q}`);
     if (idNaHora !== conversaAtivaId) return;
 
-    if (inicial) box.innerHTML = msgs.length ? "" : '<p class="td-vazio">Inicie a conversa enviando uma mensagem.</p>';
+    if (inicial) box.innerHTML = msgs.length ? "" : '<p class="td-vazio" data-i18n="Inicie a conversa enviando uma mensagem.">Inicie a conversa enviando uma mensagem.</p>';
     if (msgs.length) {
       if (box.querySelector(".td-vazio")) box.innerHTML = "";
       const meuId = getUsuario()?.id;
@@ -78,7 +78,7 @@ async function buscarMensagens(inicial) {
       box.scrollTop = box.scrollHeight;
     }
   } catch (e) {
-    if (inicial) box.innerHTML = `<p class="td-vazio">${escapeHtml(e.message)}</p>`;
+    if (inicial) box.innerHTML = `<p class="td-vazio">${escapeHtml(t(e.message))}</p>`;
   }
 }
 
@@ -109,12 +109,12 @@ function configurarNovaConversa() {
     const abrir = painel.style.display === "none";
     painel.style.display = abrir ? "block" : "none";
     if (!abrir) return;
-    select.innerHTML = "<option>Carregando...</option>";
+    select.innerHTML = '<option data-i18n="Carregando...">Carregando...</option>';
     try {
       const contatos = await apiFetch("/api/usuarios/contatos");
       select.innerHTML = contatos.map((u) =>
         `<option value="${u.id}">${escapeHtml(u.nome)} (${rotuloPerfil(u.perfil)})</option>`).join("");
-    } catch (e) { select.innerHTML = `<option>${escapeHtml(e.message)}</option>`; }
+    } catch (e) { select.innerHTML = `<option>${escapeHtml(t(e.message))}</option>`; }
   });
 
   btnOk.addEventListener("click", async () => {

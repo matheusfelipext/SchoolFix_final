@@ -5,6 +5,40 @@
    teclado é lido em português. "Ler a página inteira" lê o <main> do início ao fim.
    ========================================================================== */
 (function () {
+  // Esc fecha o painel de notificações
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { const p = document.getElementById("notif-painel"); if (p) p.style.display = "none"; } });
+
+  const botaoLibras = document.getElementById("acess-libras");
+  const widget = document.querySelector("[vw]");
+  if (botaoLibras && widget) {
+    botaoLibras.addEventListener("click", () => {
+      if (widget.dataset.pronto) { widget.querySelector("[vw-access-button]")?.click(); return; }
+      botaoLibras.disabled = true;
+      const script = document.createElement("script");
+      script.src = "https://vlibras.gov.br/app/vlibras-plugin.js";
+      function falhar() {
+        widget.hidden = true;
+        botaoLibras.disabled = false;
+        script.remove();
+        toast("Não foi possível carregar o VLibras. Tente novamente.", "erro");
+      }
+      script.onload = () => {
+        if (!window.VLibras?.Widget) return falhar();
+        widget.hidden = false;
+        new window.VLibras.Widget("https://vlibras.gov.br/app");
+        widget.dataset.pronto = "1";
+        botaoLibras.disabled = false;
+      };
+      script.onerror = falhar;
+      document.head.appendChild(script);
+    });
+  }
+  for (const id of ["acess-fonte", "acess-contraste", "acess-espaco"]) {
+    const campo = document.getElementById(id);
+    if (!campo) continue;
+    campo.checked = localStorage.getItem("schoolfix_" + id) === "1";
+    campo.addEventListener("change", () => localStorage.setItem("schoolfix_" + id, campo.checked ? "1" : "0"));
+  }
   const CHAVE = "schoolfix_voz";
   const sintese = window.speechSynthesis;
   const chk = document.getElementById("acess-voz");
@@ -18,15 +52,15 @@
     if (!texto) return;
     if (cancelar) sintese.cancel();
     const u = new SpeechSynthesisUtterance(texto);
-    u.lang = "pt-BR"; u.rate = 1.05;
-    const voz = sintese.getVoices().find((v) => v.lang && v.lang.toLowerCase().startsWith("pt"));
+    u.lang = I18n.idioma; u.rate = 1.05;
+    const voz = sintese.getVoices().find((v) => v.lang && v.lang.toLowerCase().startsWith(I18n.idioma.slice(0, 2)));
     if (voz) u.voice = voz;
     sintese.speak(u);
   }
   function textoDe(el) {
     if (el.matches("input, select, textarea")) {
       const rotulo = el.labels?.[0]?.textContent || el.getAttribute("aria-label") || el.placeholder || "";
-      return `${rotulo.trim()}. ${el.value ? "Valor: " + el.value : "campo vazio"}`;
+      return el.type === "password" ? rotulo.trim() : `${rotulo.trim()}. ${el.value ? t("Valor: {valor}", {valor: el.value}) : t("campo vazio")}`;
     }
     const alvo = el.closest(SELETOR) || el;
     return (alvo.getAttribute("aria-label") || alvo.textContent || "").replace(/\s+/g, " ").trim().slice(0, 300);
@@ -42,7 +76,7 @@
     chk.checked = ativo; localStorage.setItem(CHAVE, ativo ? "1" : "0");
     document[ativo ? "addEventListener" : "removeEventListener"]("mouseover", aoPassar);
     document[ativo ? "addEventListener" : "removeEventListener"]("focusin", aoFocar);
-    if (ativo) falar("Leitura em voz alta ligada. Passe o mouse ou use Tab para ouvir."); else sintese.cancel();
+    if (ativo) falar(t("Leitura em voz alta ligada. Passe o mouse ou use Tab para ouvir.")); else sintese.cancel();
   }
   chk.addEventListener("change", () => ligar(chk.checked));
   if (localStorage.getItem(CHAVE) === "1") ligar(true);
@@ -57,6 +91,5 @@
     const fim = setInterval(() => { if (!sintese.speaking) { btnTudo.classList.remove("ativo"); clearInterval(fim); } }, 500);
   });
 
-  // Esc fecha o painel de notificações
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { const p = document.getElementById("notif-painel"); if (p) p.style.display = "none"; } });
+
 })();

@@ -3,7 +3,7 @@
 document.addEventListener("DOMContentLoaded", () => {
   // Veio de um botão "Sair" (../index.html?sair=1): encerra a sessão aqui mesmo
   if (/[?&]sair=1/.test(location.search)) {
-    localStorage.removeItem("schoolfix_token"); localStorage.removeItem("schoolfix_usuario"); localStorage.removeItem("schoolfix_revalidado_em");
+    encerrarSessao();
     history.replaceState(null, "", location.pathname);
   }
   // Já logado? Pula o login.
@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const erroEl = document.getElementById("login-erro");
   const btn = form.querySelector("button[type=submit]");
 
-  const mostrarErro = (msg) => { erroEl.textContent = msg; erroEl.style.display = "block"; };
+  const mostrarErro = (msg) => { I18n.marcar(erroEl, msg); erroEl.style.display = "block"; };
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -24,7 +24,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!email || !senha) return mostrarErro("Preencha e-mail e senha.");
 
     btn.disabled = true;
-    btn.textContent = "Entrando...";
+    I18n.marcar(btn, "Entrando...");
     try {
       const dados = await apiFetch("/api/auth/login", { method: "POST", body: { email, senha } });
       if (!["diretor", "coordenador", "gestor", "professor", "aluno"].includes(dados.usuario.perfil)) return mostrarErro("Perfil sem portal nesta versão.");
@@ -35,7 +35,7 @@ document.addEventListener("DOMContentLoaded", () => {
       mostrarErro(err.message);
     } finally {
       btn.disabled = false;
-      btn.textContent = "Entrar";
+      I18n.marcar(btn, "Entrar");
     }
   });
 });

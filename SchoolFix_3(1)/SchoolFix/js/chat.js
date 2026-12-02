@@ -20,17 +20,17 @@ async function carregarCanais() {
   const box = document.getElementById("lista-canais");
   try {
     const canais = await apiFetch("/api/canais");
-    if (!canais.length) { box.innerHTML = '<div class="notif-vazio">Nenhum canal disponível.</div>'; return; }
+    if (!canais.length) { box.innerHTML = '<div class="notif-vazio" data-i18n="Nenhum canal disponível.">Nenhum canal disponível.</div>'; return; }
     box.innerHTML = canais.map((c) => `
-      <div class="channel-item" data-id="${c.id}" data-nome="${escapeHtml(c.nome)}" data-desc="${escapeHtml(c.descricao || "")}">
-        <strong># ${escapeHtml(c.nome)} ${c.privado ? '<i class="ti ti-lock" title="Privado"></i>' : ""}</strong>
-        <p>${escapeHtml(c.descricao || "")}</p>
+      <div class="channel-item" data-id="${c.id}" data-nome="${escapeHtml(t(c.nome))}" data-desc="${escapeHtml(t(c.descricao || ""))}">
+        <strong># ${escapeHtml(t(c.nome))} ${c.privado ? '<i class="ti ti-lock" title="Privado" data-i18n-title="Privado"></i>' : ""}</strong>
+        <p>${escapeHtml(t(c.descricao || ""))}</p>
       </div>`).join("");
     box.querySelectorAll(".channel-item").forEach((el) =>
       el.addEventListener("click", () => selecionarCanal(el.dataset.id, el.dataset.nome, el.dataset.desc)));
-    selecionarCanal(canais[0].id, canais[0].nome, canais[0].descricao);
+    selecionarCanal(canais[0].id, t(canais[0].nome), t(canais[0].descricao || ""));
   } catch (e) {
-    box.innerHTML = `<div class="notif-vazio">${escapeHtml(e.message)}</div>`;
+    box.innerHTML = `<div class="notif-vazio">${escapeHtml(t(e.message))}</div>`;
   }
 }
 
@@ -42,7 +42,7 @@ function selecionarCanal(id, nome, descricao) {
   document.getElementById("canal-desc-atual").textContent = descricao || "";
   document.getElementById("chat-input").disabled = false;
   document.getElementById("chat-enviar").disabled = false;
-  document.getElementById("chat-mensagens").innerHTML = '<p class="td-vazio">Carregando...</p>';
+  document.getElementById("chat-mensagens").innerHTML = '<p class="td-vazio" data-i18n="Carregando...">Carregando...</p>';
 
   clearInterval(timerPolling);
   buscarMensagens(true);
@@ -58,7 +58,7 @@ async function buscarMensagens(inicial) {
     const msgs = await apiFetch(`/api/canais/${canalNaHora}/mensagens${q}`);
     if (canalNaHora !== canalAtualId) return;   // usuário trocou de canal no meio
 
-    if (inicial) box.innerHTML = msgs.length ? "" : '<p class="td-vazio">Nenhuma mensagem neste canal ainda.</p>';
+    if (inicial) box.innerHTML = msgs.length ? "" : '<p class="td-vazio" data-i18n="Nenhuma mensagem neste canal ainda.">Nenhuma mensagem neste canal ainda.</p>';
     if (msgs.length) {
       if (box.querySelector(".td-vazio")) box.innerHTML = "";
       box.insertAdjacentHTML("beforeend", msgs.map(renderMensagem).join(""));
@@ -66,7 +66,7 @@ async function buscarMensagens(inicial) {
       box.scrollTop = box.scrollHeight;
     }
   } catch (e) {
-    if (inicial) box.innerHTML = `<p class="td-vazio">${escapeHtml(e.message)}</p>`;
+    if (inicial) box.innerHTML = `<p class="td-vazio">${escapeHtml(t(e.message))}</p>`;
   }
 }
 

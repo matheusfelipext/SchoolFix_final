@@ -2,8 +2,9 @@
 
 | Recurso | Como funciona | Onde |
 |---|---|---|
-| Barra ♿ (botão redondo no canto inferior direito, em **todas** as 27 páginas) | *Letras maiores* (zoom 120%), *Alto contraste*, *Mais espaço entre linhas*. Sem JavaScript: três checkboxes escondidos + CSS (`#acess-x:checked ~ .app`) — por isso vale para aluno e professor | bloco no início de cada `.html`; `css/base.css` (seção ACESSIBILIDADE) |
-| Ler em voz alta | Na barra ♿ do login e do diretor: com "Ler em voz alta" ligado, o texto sob o mouse ou sob o foco do teclado é lido pela voz do navegador (pt-BR). "Ler a página inteira" lê o `<main>` do início ao fim | `js/acessibilidade.js` (carregado em `index.html` e `diretor/*.html`) |
+| Barra ♿ (botão redondo no canto inferior direito, em **todas** as 34 páginas) | *Letras maiores* (zoom 120%), *Alto contraste*, *Mais espaço entre linhas*. Sem JavaScript: três checkboxes escondidos + CSS (`#acess-x:checked ~ .app`) — por isso vale para aluno e professor | bloco no início de cada `.html`; `css/base.css` (seção ACESSIBILIDADE) |
+| Ler em voz alta | Na barra ♿ do login e dos quatro portais: com "Ler em voz alta" ligado, o texto sob o mouse ou sob o foco do teclado é lido pela voz do navegador para o idioma selecionado. "Ler a página inteira" lê o `<main>` do início ao fim | `js/acessibilidade.js` (carregado em todas as páginas) |
+| Abrir VLibras | A barra de acessibilidade carrega o tradutor de Libras ao clicar. O serviço precisa de internet. | `js/acessibilidade.js` |
 | Foco visível por teclado | contorno verde em qualquer botão, link ou campo ao navegar com Tab | `css/base.css` → `:focus-visible` |
 | "Pular para o conteúdo" | primeiro Tab da página mostra o link; Enter vai direto ao `<main id="conteudo">` | link `.pular-conteudo` no topo de cada página interna |
 | Esc fecha o sininho | tecla Esc fecha o painel de notificações | `js/acessibilidade.js` |
