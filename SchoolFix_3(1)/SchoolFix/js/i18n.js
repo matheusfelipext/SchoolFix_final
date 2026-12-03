@@ -278,6 +278,8 @@ const I18n = (() => {
     "Pedagógico": "Teaching and learning",
     "Pendente": "Pending",
     "Pendentes": "Pending",
+    "Resolvidos": "Resolved",
+    "Escolha uma opção da lista.": "Choose an option from the list.",
     "Perfil": "Profile",
     "Perfil atualizado!": "Profile updated!",
     "Perfil do Aluno": "Student profile",
