@@ -26,7 +26,7 @@
         <label for="acess-espaco"><i class="ti ti-line-height" aria-hidden="true"></i> <span data-i18n="Mais espaço entre linhas">Mais espaço entre linhas</span></label>
         <label for="acess-voz"><i class="ti ti-volume" aria-hidden="true"></i> <span data-i18n="Ler em voz alta (mouse/teclado)">Ler em voz alta (mouse/teclado)</span></label>
         <button type="button" class="acess-ler-tudo" id="acess-ler-pagina"><i class="ti ti-player-play" aria-hidden="true"></i> <span data-i18n="Ler a página inteira">Ler a página inteira</span></button>
-        <button type="button" class="acess-ler-tudo" id="acess-libras" data-i18n="Abrir VLibras">Abrir VLibras</button>
+        <button type="button" class="acess-ler-tudo" id="acess-libras" hidden data-i18n="Tentar carregar o VLibras novamente">Tentar carregar o VLibras novamente</button>
       </div>
     </details>
 
@@ -116,10 +116,5 @@
     <script src="../js/acessibilidade.js"></script>
     <script src="../js/nova-ocorrencia.js"></script>
 
-    <!-- VLibras (tradutor para Libras do governo federal) — precisa de internet; sem ela, fica invisível -->
-    <div vw class="enabled" hidden>
-      <div vw-access-button class="active"></div>
-      <div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div>
-    </div>
   </body>
 </html>

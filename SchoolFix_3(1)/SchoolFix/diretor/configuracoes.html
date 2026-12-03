@@ -26,7 +26,7 @@
         <label for="acess-espaco"><i class="ti ti-line-height" aria-hidden="true"></i> <span data-i18n="Mais espaço entre linhas">Mais espaço entre linhas</span></label>
         <label for="acess-voz"><i class="ti ti-volume" aria-hidden="true"></i> <span data-i18n="Ler em voz alta (mouse/teclado)">Ler em voz alta (mouse/teclado)</span></label>
         <button type="button" class="acess-ler-tudo" id="acess-ler-pagina"><i class="ti ti-player-play" aria-hidden="true"></i> <span data-i18n="Ler a página inteira">Ler a página inteira</span></button>
-        <button type="button" class="acess-ler-tudo" id="acess-libras" data-i18n="Abrir VLibras">Abrir VLibras</button>
+        <button type="button" class="acess-ler-tudo" id="acess-libras" hidden data-i18n="Tentar carregar o VLibras novamente">Tentar carregar o VLibras novamente</button>
       </div>
     </details>
 
@@ -123,7 +123,7 @@
                   <div class="field"><label for="pref-fuso" data-i18n="Fuso Horário">Fuso Horário</label>
                     <select id="pref-fuso" data-pref="fuso_horario"><option value="America/Sao_Paulo" data-i18n="Brasília (GMT-3)">Brasília (GMT-3)</option><option value="America/Noronha" data-i18n="Fernando de Noronha (GMT-2)">Fernando de Noronha (GMT-2)</option><option value="America/Manaus" data-i18n="Manaus (GMT-4)">Manaus (GMT-4)</option><option value="America/Rio_Branco" data-i18n="Rio Branco (GMT-5)">Rio Branco (GMT-5)</option></select></div>
                   <div class="field"><label for="pref-exportacao"><span data-i18n="Formato de Exportação Padrão">Formato de Exportação Padrão</span> <small style="color: var(--text-muted)" data-i18n="(botão Exportar em Relatórios)">(botão Exportar em Relatórios)</small></label>
-                    <select id="pref-exportacao" data-pref="formato_exportacao"><option value="csv" data-i18n="CSV (planilha)">CSV (planilha)</option><option value="pdf" data-i18n="PDF (imprimir)">PDF (imprimir)</option></select></div>
+                    <select id="pref-exportacao" data-pref="formato_exportacao"><option value="xlsx" data-i18n="Excel (.xlsx)">Excel (.xlsx)</option><option value="csv-simples" data-i18n="CSV (texto)">CSV (texto)</option><option value="pdf" data-i18n="PDF (imprimir)">PDF (imprimir)</option></select></div>
                   <div class="toggle-row">
                     <div class="toggle-text"><strong data-i18n="Modo escuro">Modo escuro</strong><span data-i18n="Reduz o brilho da interface">Reduz o brilho da interface</span></div>
                     <label class="switch-label"><input type="checkbox" id="chk-tema" /><span class="switch-slider"></span></label>
@@ -178,10 +178,5 @@
     <script src="../js/acessibilidade.js"></script>
     <script src="../js/configuracoes.js"></script>
 
-    <!-- VLibras (tradutor para Libras do governo federal) — precisa de internet; sem ela, fica invisível -->
-    <div vw class="enabled" hidden>
-      <div vw-access-button class="active"></div>
-      <div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div>
-    </div>
   </body>
 </html>

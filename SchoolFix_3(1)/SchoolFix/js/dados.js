@@ -12,7 +12,7 @@
   const copia = (o) => JSON.parse(JSON.stringify(o));
 
   const PREFS = { notificacoes: { chamados_urgentes: true, status_chamados: true, respostas: true, mensagens_diretas: true },
-                  idioma: "pt-BR", fuso_horario: "America/Sao_Paulo", formato_exportacao: "csv", tema: "claro" };
+                  idioma: "pt-BR", fuso_horario: "America/Sao_Paulo", formato_exportacao: "xlsx", tema: "claro" };
 
   // ---------------------------------------------------------------------------
   // Dados iniciais (mesmas contas do seed.py + exemplos do Portal do Aluno)

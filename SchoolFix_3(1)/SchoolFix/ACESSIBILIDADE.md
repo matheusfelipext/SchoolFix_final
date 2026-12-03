@@ -4,7 +4,7 @@
 |---|---|---|
 | Barra ♿ (botão redondo no canto inferior direito, em **todas** as 34 páginas) | *Letras maiores* (zoom 120%), *Alto contraste*, *Mais espaço entre linhas*. Sem JavaScript: três checkboxes escondidos + CSS (`#acess-x:checked ~ .app`) — por isso vale para aluno e professor | bloco no início de cada `.html`; `css/base.css` (seção ACESSIBILIDADE) |
 | Ler em voz alta | Na barra ♿ do login e dos quatro portais: com "Ler em voz alta" ligado, o texto sob o mouse ou sob o foco do teclado é lido pela voz do navegador para o idioma selecionado. "Ler a página inteira" lê o `<main>` do início ao fim | `js/acessibilidade.js` (carregado em todas as páginas) |
-| Abrir VLibras | A barra de acessibilidade carrega o tradutor de Libras ao clicar. O serviço precisa de internet. | `js/acessibilidade.js` |
+| Abrir VLibras | O botão azul oficial aparece na lateral das páginas e abre o painel com um clique. Se o carregador falhar, a barra de acessibilidade oferece uma nova tentativa. O serviço precisa de internet. | `js/acessibilidade.js` |
 | Foco visível por teclado | contorno verde em qualquer botão, link ou campo ao navegar com Tab | `css/base.css` → `:focus-visible` |
 | "Pular para o conteúdo" | primeiro Tab da página mostra o link; Enter vai direto ao `<main id="conteudo">` | link `.pular-conteudo` no topo de cada página interna |
 | Esc fecha o sininho | tecla Esc fecha o painel de notificações | `js/acessibilidade.js` |
@@ -18,7 +18,7 @@ O que já existia e continua: HTML semântico (`nav`, `main`, `aside`, `footer`,
 | Recurso | Detalhe |
 |---|---|
 | **Ler em voz alta** e **Ler a página inteira** | agora também no aluno, professor e gestor. Aluno/professor passam a carregar **um único script** (`js/acessibilidade.js`), que não mexe em dados — só fala e fecha painéis com Esc |
-| **VLibras** | tradutor oficial para Libras (gov.br): botão azul na lateral direita; ao clicar, o avatar traduz o texto selecionado. **Precisa de internet** — sem ela o botão some sozinho e nada quebra |
+| **VLibras** | tradutor oficial para Libras (gov.br): botão azul na lateral direita; ao clicar, o avatar traduz o texto selecionado. **Precisa de internet**. A barra de acessibilidade permite repetir o carregamento em caso de falha |
 | **Sair** nos portais sem JS | o link vai para `index.html?sair=1`; o `login.js` apaga a sessão ao chegar. Antes, o login via a sessão e mandava de volta ao portal (loop) |
 | Perfil no celular | avatar não estica mais (estava virando uma elipse vermelha) |
 

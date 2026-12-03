@@ -1,8 +1,15 @@
 # Revisão do SchoolFix · 2 de dezembro de 2026
 
-A revisão parte do commit `7797fe8` da branch `codex/schoolfix-front-preview-20261201`. No login ou em **Configurações → Idioma**, escolha português ou inglês. O navegador guarda a escolha para as próximas páginas. As publicações, os nomes das pessoas e as respostas oficiais conservam o texto digitado.
+A revisão parte do commit `7797fe8` da branch `codex/schoolfix-front-preview-20261201`. Em **Configurações → Idioma**, escolha português ou inglês. O navegador guarda a escolha para as próximas páginas. As publicações, os nomes das pessoas e as respostas oficiais conservam o texto digitado.
 
-## Verificação
+## Atualização de 3 de dezembro
+
+- Nas 34 páginas, o botão azul do VLibras é carregado automaticamente. O menu de acessibilidade oferece uma nova tentativa em caso de falha. O código comum fica em `js/acessibilidade.js`. A marcação antiga e o posicionamento de `css/base.css` e `css/responsivo.css` foram removidos.
+- A escolha de idioma fica somente nas quatro páginas de configurações. O login respeita a preferência salva. O teste em `tests/idioma.test.js` verifica a posição dos seletores e a integração única de acessibilidade.
+- `diretor/relatorios.html` e `gestor/relatorios.html` usam `js/exportacao.js` e `js/relatorios.js` para baixar a planilha formatada. `recursos/bibliotecas/exceljs-4.4.0.min.js` e `exceljs-LICENSE.txt` fornecem a biblioteca local e sua licença. Ela só é carregada ao exportar Excel.
+- Em `diretor/configuracoes.html` e `gestor/configuracoes.html`, estão disponíveis Excel, CSV e impressão em PDF. `js/app.js` e `js/dados.js` usam Excel como padrão, inclusive para a opção anterior “CSV (planilha)”. A opção PDF e novas escolhas de CSV são respeitadas. `js/i18n.js` reúne os textos em português e inglês.
+
+## Verificação anterior
 
 A verificação percorreu 34 páginas em 13 tamanhos (320 a 1920 px), nos dois idiomas, com Chromium, Firefox e WebKit. Nas 2.652 combinações, o documento e o conteúdo principal couberam na largura disponível. A varredura verificou links locais, recursos carregados e exceções JavaScript. Em cada motor também foram testados login, erros de formulário, envio e consulta de foto, notificações, resposta oficial, status, cadastro de gestor, tema escuro, gráficos e CSV.
 
@@ -42,8 +49,8 @@ Os caminhos da tabela são relativos a `SchoolFix_3(1)/SchoolFix/`. Nas 34 pági
 | `gestor/nova-ocorrencia.html` | Reutiliza a estrutura e o CSS das telas de postagem, com tipo, anexo opcional e prévia única. |
 | `gestor/reclamacoes.html` | Traduz o mural, os filtros de tipo e status e os controles de resposta oficial. |
 | `gestor/relatorios.html` | Remove o sino duplicado, elimina a sobreposição do total e identifica os gráficos para leitores de tela. |
-| `index.html` | Acrescenta o seletor PT/EN já no login e traduz campos, placeholders, ajuda e mensagens. |
-| `js/acessibilidade.js` | Persiste ajustes de leitura, seleciona voz pelo idioma, protege o valor da senha na leitura e carrega VLibras sob demanda. |
+| `index.html` | Aplica o idioma salvo, sem seletor no login, e traduz campos, placeholders, ajuda e mensagens. |
+| `js/acessibilidade.js` | Persiste ajustes de leitura, seleciona voz pelo idioma, protege o valor da senha na leitura e carrega automaticamente o botão oficial do VLibras. |
 | `js/app.js` | Isola sessões por aba, redireciona ao portal da conta e localiza datas, papéis, notificações, status e mensagens. |
 | `js/chat.js` | Traduz nomes e descrições dos canais padrão, estados de carregamento, erros e lista vazia. |
 | `js/configuracoes.js` | Atualiza o papel exibido e a preferência de idioma e permite usar os demais controles enquanto os dados da escola carregam. |

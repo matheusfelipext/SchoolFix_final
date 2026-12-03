@@ -102,7 +102,7 @@
         <label for="acess-espaco"><i class="ti ti-line-height" aria-hidden="true"></i> <span data-i18n="Mais espaço entre linhas">Mais espaço entre linhas</span></label>
         <label for="acess-voz"><i class="ti ti-volume" aria-hidden="true"></i> <span data-i18n="Ler em voz alta (mouse/teclado)">Ler em voz alta (mouse/teclado)</span></label>
         <button type="button" class="acess-ler-tudo" id="acess-ler-pagina"><i class="ti ti-player-play" aria-hidden="true"></i> <span data-i18n="Ler a página inteira">Ler a página inteira</span></button>
-        <button type="button" class="acess-ler-tudo" id="acess-libras" data-i18n="Abrir VLibras">Abrir VLibras</button>
+        <button type="button" class="acess-ler-tudo" id="acess-libras" hidden data-i18n="Tentar carregar o VLibras novamente">Tentar carregar o VLibras novamente</button>
       </div>
     </details>
 
@@ -116,7 +116,6 @@
 
       <div class="login-erro" id="login-erro" role="alert"></div>
 
-      <div class="field"><label for="login-idioma" data-i18n="Idioma">Idioma</label><select id="login-idioma" class="form-control" data-language><option value="pt-BR" data-i18n="Português (Brasil)">Português (Brasil)</option><option value="en-US" data-i18n="English (US)">English (US)</option></select></div>
       <form id="login-form" aria-label="Formulário de login" data-i18n-aria-label="Formulário de login">
         <div class="field">
           <label for="email" data-i18n="E-mail ou matrícula (RA)">E-mail ou matrícula (RA)</label>
@@ -148,10 +147,5 @@
     <script src="js/acessibilidade.js"></script>
     <script src="js/login.js"></script>
 
-    <!-- VLibras (tradutor para Libras do governo federal) — precisa de internet; sem ela, fica invisível -->
-    <div vw class="enabled" hidden>
-      <div vw-access-button class="active"></div>
-      <div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div>
-    </div>
   </body>
 </html>

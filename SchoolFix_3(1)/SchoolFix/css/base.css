@@ -131,6 +131,4 @@ h1.greeting-title, h1.page-title, h1.settings-title, h2.card-title { margin-top:
 @media (max-width: 768px) { .acess-menu { right: 12px; bottom: 12px; } .acess-opcoes { width: calc(100vw - 48px); max-width: 280px; } }
 .u-mt-8 { margin-top: 8px; display: inline-flex; align-items: center; gap: 6px; }
 
-/* VLibras: botão na lateral direita, acima da barra ♿ */
-[vw-access-button] { bottom: 80px !important; top: auto !important; }
 @media print { [vw], .acess-menu { display: none !important; } }

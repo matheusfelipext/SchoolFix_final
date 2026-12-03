@@ -34,6 +34,10 @@ test("todas as páginas carregam o dicionário e cada portal tem um único sino 
       const html = fs.readFileSync(path.join(dir, arquivo), "utf8");
       assert.match(html, /<title data-i18n=/, arquivo);
       assert.ok(html.indexOf("js/i18n.js") >= 0 && html.indexOf("js/i18n.js") < html.indexOf("js/app.js"), arquivo);
+      const configuracao = ["configuracao.html", "configuracoes.html"].includes(arquivo);
+      assert.equal((html.match(/data-language/g) || []).length, configuracao ? 1 : 0, arquivo);
+      assert.equal((html.match(/js\/acessibilidade\.js/g) || []).length, 1, arquivo);
+      assert.doesNotMatch(html, /vw-access-button|new VLibras.Widget/, arquivo);
       if (pasta) {
         const header = html.match(/<header\b[^>]*>[\s\S]*?<\/header>/)?.[0] || "";
         assert.equal((header.match(/id="notif-btn"/g) || []).length, 1, arquivo);

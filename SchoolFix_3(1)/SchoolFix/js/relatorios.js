@@ -106,35 +106,29 @@ function desenharGraficos(s) {
   });
 }
 
-// Exportar: usa o "Formato de exportação" de Configurações (csv = baixa planilha; pdf = imprimir)
 async function exportarRelatorio() {
-  if (obterPreferencias().formato_exportacao === "pdf") { window.print(); return; }
+  const formato = obterPreferencias().formato_exportacao;
+  if (formato === "pdf") { window.print(); return; }
+  const botao = document.getElementById("btn-exportar");
+  botao.disabled = true;
   try {
     const chamados = await apiFetch("/api/chamados");
-    const cols = ["protocolo", "titulo", "categoria", "area", "prioridade", "status", "autor_nome", "criado_em"];
-    const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    const cabecalhos = ["Protocolo", "Título", "Categoria", "Área", "Prioridade", "Status", "Autor", "Criado em"];
-    const formatadores = {
-      criado_em: c => formatarData(c.criado_em, true),
-      status: c => t(ROTULO_STATUS[c.status]),
-      prioridade: c => t(ROTULO_PRIORIDADE[c.prioridade]),
-      categoria: c => t(c.categoria),
-      area: c => t(c.area),
-      autor_nome: c => c.anonimo ? t("Anônimo") : c.autor_nome,
-    };
-    const linhas = [cabecalhos.map(k => esc(t(k))).join(";")];
-    for (const chamado of chamados) {
-      const valores = cols.map(k => esc(formatadores[k] ? formatadores[k](chamado) : chamado[k]));
-      linhas.push(valores.join(";"));
-    }
-    const arquivo = new Blob(["\ufeff" + linhas.join("\r\n")], {type: "text/csv;charset=utf-8"});
+    const agora = new Date();
+    const planilha = formato !== "csv-simples";
+    const extensao = planilha ? "xlsx" : "csv";
+    const arquivo = planilha ? await Exportacao.excel(chamados, agora) : Exportacao.csv(chamados);
     const link = document.createElement("a");
     link.href = URL.createObjectURL(arquivo);
-    link.download = `schoolfix-${I18n.idioma === "en-US" ? "reports" : "chamados"}-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `schoolfix-${I18n.idioma === "en-US" ? "reports" : "chamados"}-${agora.toISOString().slice(0, 10)}.${extensao}`;
     document.body.appendChild(link);
     link.click();
     link.remove();
-    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-    toast(t("{n} chamados exportados em CSV.", {n: chamados.length}), "sucesso");
-  } catch (e) { toast(e.message, "erro"); }
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    const mensagem = chamados.length === 1 ? "1 chamado exportado em {formato}." : "{n} chamados exportados em {formato}.";
+    toast(t(mensagem, {n: chamados.length, formato: extensao.toUpperCase()}), "sucesso");
+  } catch (e) {
+    toast(e.message || t("Não foi possível gerar a planilha. Tente novamente."), "erro");
+  } finally {
+    botao.disabled = false;
+  }
 }

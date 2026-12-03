@@ -76,11 +76,13 @@ function escapeHtml(valor) {
 // Preferências do usuário (Configurações): idioma, fuso, formato de exportação, tema, notificações
 const PREFERENCIAS_PADRAO = {
   notificacoes: { chamados_urgentes: true, status_chamados: true, respostas: true, mensagens_diretas: true },
-  idioma: "pt-BR", fuso_horario: "America/Sao_Paulo", formato_exportacao: "csv", tema: "claro",
+  idioma: "pt-BR", fuso_horario: "America/Sao_Paulo", formato_exportacao: "xlsx", tema: "claro",
 };
 function obterPreferencias() {
   const p = getUsuario()?.preferencias || {};
-  return { ...PREFERENCIAS_PADRAO, ...p, idioma: I18n.idioma, notificacoes: { ...PREFERENCIAS_PADRAO.notificacoes, ...(p.notificacoes || {}) } };
+  // A antiga opção "CSV (planilha)" passa a usar a planilha formatada.
+  const formato = ["pdf", "csv-simples"].includes(p.formato_exportacao) ? p.formato_exportacao : "xlsx";
+  return { ...PREFERENCIAS_PADRAO, ...p, formato_exportacao: formato, idioma: I18n.idioma, notificacoes: { ...PREFERENCIAS_PADRAO.notificacoes, ...(p.notificacoes || {}) } };
 }
 async function salvarPreferencias(parcial) {
   const prefs = await apiFetch("/api/auth/me/preferencias", { method: "PUT", body: parcial });

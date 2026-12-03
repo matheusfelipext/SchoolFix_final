@@ -8,31 +8,23 @@
   // Esc fecha o painel de notificações
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") { const p = document.getElementById("notif-painel"); if (p) p.style.display = "none"; } });
 
-  const botaoLibras = document.getElementById("acess-libras");
-  const widget = document.querySelector("[vw]");
-  if (botaoLibras && widget) {
-    botaoLibras.addEventListener("click", () => {
-      if (widget.dataset.pronto) { widget.querySelector("[vw-access-button]")?.click(); return; }
-      botaoLibras.disabled = true;
-      const script = document.createElement("script");
-      script.src = "https://vlibras.gov.br/app/vlibras-plugin.js";
-      function falhar() {
-        widget.hidden = true;
-        botaoLibras.disabled = false;
-        script.remove();
-        toast("Não foi possível carregar o VLibras. Tente novamente.", "erro");
-      }
-      script.onload = () => {
-        if (!window.VLibras?.Widget) return falhar();
-        widget.hidden = false;
-        new window.VLibras.Widget("https://vlibras.gov.br/app");
-        widget.dataset.pronto = "1";
-        botaoLibras.disabled = false;
-      };
-      script.onerror = falhar;
-      document.head.appendChild(script);
-    });
+  // O carregador oficial cria o botão azul e abre o tradutor no primeiro clique.
+  const repetirLibras = document.getElementById("acess-libras");
+  function carregarLibras() {
+    if (document.getElementById("vlibras-oficial")) return;
+    const script = document.createElement("script");
+    script.id = "vlibras-oficial";
+    script.src = "https://vlibras.gov.br/app/vlibras-plugin.js";
+    script.async = true;
+    if (repetirLibras) repetirLibras.hidden = true;
+    script.onerror = () => {
+      script.remove();
+      if (repetirLibras) repetirLibras.hidden = false;
+    };
+    document.head.appendChild(script);
   }
+  repetirLibras?.addEventListener("click", carregarLibras);
+  carregarLibras();
   for (const id of ["acess-fonte", "acess-contraste", "acess-espaco"]) {
     const campo = document.getElementById(id);
     if (!campo) continue;
