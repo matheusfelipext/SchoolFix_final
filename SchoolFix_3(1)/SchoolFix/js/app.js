@@ -230,6 +230,7 @@ async function abrirNotificacoes() {
   if (!painel) return;
   const aberto = painel.style.display === "block";
   painel.style.display = aberto ? "none" : "block";
+  document.getElementById("notif-btn").setAttribute("aria-expanded", String(!aberto));
   if (aberto) return;
 
   painel.innerHTML = '<div class="notif-vazio" data-i18n="Carregando...">Carregando...</div>';
@@ -245,10 +246,10 @@ async function abrirNotificacoes() {
         <button type="button" class="link-action" id="notif-ler-todas" data-i18n="Marcar todas como lidas">Marcar todas como lidas</button>
       </div>
       ${lista.map((n) => `
-        <div class="notif-item ${n.lida ? "" : "nao-lida"}" data-id="${n.id}" data-chamado="${n.chamado_id || ""}">
+        <button type="button" class="notif-item ${n.lida ? "" : "nao-lida"}" data-id="${n.id}" data-chamado="${n.chamado_id || ""}">
           <span class="notif-titulo">${escapeHtml(tituloNotificacao(n))}</span>
           <span class="notif-data">${formatarData(n.criado_em, true)}</span>
-        </div>`).join("")}`;
+        </button>`).join("")}`;
 
     painel.querySelector("#notif-ler-todas").onclick = async () => {
       await apiFetch("/api/notificacoes/ler-todas", { method: "PUT" });
@@ -270,7 +271,30 @@ async function abrirNotificacoes() {
   }
 }
 
+function tempoAberto(c) {
+  if (c.dias_aberto == null) return "";
+  if (!c.dias_aberto) return t("Aberto há menos de 1 dia");
+  return c.dias_aberto === 1 ? t("Há 1 dia em aberto") : t("Há {n} dias em aberto", {n:c.dias_aberto});
+}
+
+// Atualiza a tela apenas quando um chamado completa outro dia.
+// Não substitui a resposta digitada nem o status escolhido no formulário.
+function acompanharPrazos(itens, atualizar) {
+  clearTimeout(acompanharPrazos.timer);
+  const viradas = itens.filter(c => c.dias_aberto != null)
+    .map(c => Date.parse(c.reaberto_em || c.criado_em) + 86400000 * (c.dias_aberto + 1));
+  if (viradas.length) acompanharPrazos.timer = setTimeout(atualizar, Math.max(1000, Math.min(...viradas) - Date.now() + 100));
+}
+
+function ordenarAtendimento(a, b) {
+  const peso = { urgente: 0, alta: 1, media: 2, baixa: 3 };
+  const fechado = c => Number(c.status === "resolvido");
+  return fechado(a) - fechado(b) || (fechado(a) ? Date.parse(b.atualizado_em) - Date.parse(a.atualizado_em) :
+    peso[a.prioridade] - peso[b.prioridade] || Date.parse(a.reaberto_em || a.criado_em) - Date.parse(b.reaberto_em || b.criado_em));
+}
+
 function tituloNotificacao(n) {
+  if (n.tipo === "prazo") return t("{titulo} · {dias} dias em aberto · {prioridade}", {titulo:n.titulo, dias:n.dias, prioridade:t(ROTULO_PRIORIDADE[n.prioridade])});
   const titulo = n.titulo || "";
   const modelos = {
     novo_chamado_urgente: [/^URGENTE em (.*?): ([\s\S]*)$/, "URGENTE em {area}: {titulo}", ([, area, titulo]) => ({area: t(area), titulo})],
@@ -294,10 +318,18 @@ document.addEventListener("idiomaAlterado", () => {
 function configurarNotificacoes() {
   const btn = document.getElementById("notif-btn");
   if (!btn) return;
+  btn.setAttribute("aria-controls", "notif-painel");
+  btn.setAttribute("aria-expanded", "false");
   btn.addEventListener("click", (e) => { e.stopPropagation(); abrirNotificacoes(); });
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape" || btn.getAttribute("aria-expanded") !== "true") return;
+    e.stopImmediatePropagation();
+    abrirNotificacoes();
+    btn.focus();
+  }, true);
   document.addEventListener("click", (e) => {
     const painel = document.getElementById("notif-painel");
-    if (painel && !painel.contains(e.target)) painel.style.display = "none";
+    if (painel && !painel.contains(e.target) && painel.style.display === "block") abrirNotificacoes();
   });
   atualizarBadgeNotificacoes();
   setInterval(atualizarBadgeNotificacoes, 30000);
@@ -311,6 +343,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   preencherHeader();
   ajustarSidebar();
+  const conta = getUsuario();
+  if (conta.perfil === "gestor") {
+    document.querySelectorAll("[data-area-gestor]").forEach(el => {
+      I18n.marcar(el, "Minha área: {area}", {area:t(conta.area_nome || "—")});
+    });
+  }
   const menu = document.getElementById("menu-aberto");
   const fechar = document.querySelector(".fechar-menu");
   const principal = document.querySelector(".main");

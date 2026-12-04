@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="description" content="SchoolFix — sistema de gestão de ocorrências escolares"  data-i18n-content="SchoolFix — sistema de gestão de ocorrências escolares"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title data-i18n="SchoolFix — Gestor · Postagens da Escola">SchoolFix — Gestor · Postagens da Escola</title>
+    <title data-i18n="SchoolFix — Gestor · Postagens da área">SchoolFix — Gestor · Postagens da área</title>
     <link rel="stylesheet" href="../recursos/icones/tabler-icons.min.css" />
     <link rel="stylesheet" href="../css/fontes.css" />
     <link rel="stylesheet" href="../css/style.css" />
@@ -41,7 +41,7 @@
         <nav class="nav-items" aria-label="Menu principal" data-i18n-aria-label="Menu principal">
           <a class="nav-item" href="index.html"><i class="ti ti-home" aria-hidden="true"></i><span data-i18n="Início">Início</span></a>
           <p class="nav-section" data-i18n="Postagens">Postagens</p>
-          <a aria-current="page" class="nav-item active" href="reclamacoes.html"><i class="ti ti-list" aria-hidden="true"></i><span data-i18n="Mural da escola">Mural da escola</span></a>
+          <a aria-current="page" class="nav-item active" href="reclamacoes.html"><i class="ti ti-list" aria-hidden="true"></i><span data-i18n="Mural da área">Mural da área</span></a>
           <a class="nav-item" href="nova-ocorrencia.html"><i class="ti ti-plus" aria-hidden="true"></i><span data-i18n="Nova postagem">Nova postagem</span></a>
           <p class="nav-section" data-i18n="Comunicação">Comunicação</p>
           <a class="nav-item" href="chat.html"><i class="ti ti-message-2" aria-hidden="true"></i><span data-i18n="Chat Geral">Chat Geral</span></a>
@@ -78,20 +78,21 @@
         </header>
 
         <main class="content-area" id="conteudo">
-          <section id="mural" aria-label="Postagens da Escola" data-i18n-aria-label="Postagens da Escola">
-            <div class="inicio-topo"><h1 class="page-title" data-i18n="Mural da escola">Mural da escola</h1>
+          <section id="mural" aria-label="Postagens da área" data-i18n-aria-label="Postagens da área">
+            <div class="inicio-topo"><div><h1 class="page-title" data-i18n="Mural da área">Mural da área</h1><p class="greeting-sub" data-area-gestor></p></div>
               <a class="btn btn-primary" href="nova-ocorrencia.html"><i class="ti ti-plus" aria-hidden="true"></i><span data-i18n="Nova postagem">Nova postagem</span></a></div>
             <div class="card mural-filtros">
               <div class="filtros-linha">
                 <label class="filtro-campo" for="busca-reclamacoes"><span data-i18n="Buscar postagens">Buscar postagens</span>
                   <input type="search" id="busca-reclamacoes" data-i18n-placeholder="Título, categoria ou protocolo" placeholder="Título, categoria ou protocolo" /></label>
-                <label class="filtro-campo" for="escopo"><span data-i18n="Exibir">Exibir</span><select id="escopo"><option value="" data-i18n="Toda a escola">Toda a escola</option><option value="minhas" data-i18n="Minhas postagens">Minhas postagens</option><option value="area" data-i18n="Minha área">Minha área</option></select></label><label class="filtro-campo" for="filtros-status"><span data-i18n="Status">Status</span><select id="filtros-status"><option value="" data-i18n="Todos">Todos</option><option value="pendente" data-i18n="Pendente">Pendente</option><option value="em_analise" data-i18n="Em Análise">Em Análise</option><option value="resolvido" data-i18n="Resolvido">Resolvido</option></select></label>
+                <label class="filtro-campo" for="escopo"><span data-i18n="Autor">Autor</span><select id="escopo"><option value="" data-i18n="Todos">Todos</option><option value="minhas" data-i18n="Minhas postagens">Minhas postagens</option></select></label><label class="filtro-campo" for="filtros-status"><span data-i18n="Status">Status</span><select id="filtros-status"><option value="" data-i18n="Todos">Todos</option><option value="aberto" data-i18n="Em aberto">Em aberto</option><option value="pendente" data-i18n="Pendente">Pendente</option><option value="em_analise" data-i18n="Em Análise">Em Análise</option><option value="resolvido" data-i18n="Resolvido">Resolvido</option></select></label>
               </div>
               <div class="tipos-linha">
                 <div id="filtros-tipo" class="filter-tabs" role="group" aria-label="Tipo de postagem" data-i18n-aria-label="Tipo de postagem"><button class="filter-tab" type="button" data-tipo="" aria-pressed="false" data-i18n="Todas">Todas</button><button class="filter-tab" type="button" data-tipo="reclamacao" aria-pressed="false" data-i18n="Reclamações">Reclamações</button><button class="filter-tab" type="button" data-tipo="sugestao" aria-pressed="false" data-i18n="Sugestões">Sugestões</button></div>
                 <button type="button" id="limpar-filtros" class="link-action" data-i18n="Limpar filtros">Limpar filtros</button>
               </div>
             </div>
+            <details class="regra-prazo"><summary data-i18n="Como funciona a prioridade?">Como funciona a prioridade?</summary><p data-i18n="A prioridade mínima passa a média após 2 dias, alta após 4 e urgente após 7. Em caso de empate, o chamado mais antigo vem primeiro.">A prioridade mínima passa a média após 2 dias, alta após 4 e urgente após 7. Em caso de empate, o chamado mais antigo vem primeiro.</p></details>
             <div class="card mural-lista">
               <div class="tabela-scroll" tabindex="0" role="region" aria-label="Tabela de postagens" data-i18n-aria-label="Tabela de postagens">
                     <table>

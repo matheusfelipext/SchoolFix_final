@@ -116,8 +116,22 @@
   const ROTULO_STATUS = { pendente: "Pendente", em_analise: "Em Análise", resolvido: "Resolvido" };
 
   const usuarioParaApi = (u) => { const { senha, ...resto } = u; return resto; };
+  // Dias completos (24h). A prioridade informada é sempre o piso.
+  const niveis = ["baixa", "media", "alta", "urgente"];
+  const marcos = [0, 2, 4, 7];
+  function calcularPrazo(c, instante = Date.now()) {
+    const aberto = c.status !== "resolvido";
+    const inicio = Date.parse(c.reaberto_em || c.criado_em);
+    const dias = aberto && Number.isFinite(inicio) ? Math.max(0, Math.floor((instante - inicio) / 86400000)) : null;
+    const faixa = marcos.reduce((n, d, i) => dias >= d ? i : n, 0);
+    return { dias_aberto: dias, prioridade_original: c.prioridade,
+      prioridade: aberto ? niveis[Math.max(niveis.indexOf(c.prioridade), faixa)] : c.prioridade_fechamento || c.prioridade,
+      marco: marcos[faixa] };
+  }
+  const pertence = (c, u) => u.perfil !== "gestor" || (!!u.area_id && u.area_id === c.area_id);
+  const categoriasPorArea = { Infraestrutura: "Infraestrutura", Limpeza: "Limpeza", Convivência: "Coordenação", Pedagógico: "Coordenação", Alimentação: "Alimentação", Segurança: "Segurança", TI: "TI", Outros: "Geral" };
   const chamadoParaApi = (c, usuario, completo = false) => {
-    const d = { ...c, meu: c.autor_id === usuario.id, tipo: c.tipo ?? "reclamacao", protocolo: c.id.slice(-8).toUpperCase().padStart(8, "0"), area: c.area_nome, tem_imagem: !!c.imagem,
+    const d = { ...c, ...calcularPrazo(c), meu: c.autor_id === usuario.id, tipo: c.tipo ?? "reclamacao", protocolo: c.id.slice(-8).toUpperCase().padStart(8, "0"), area: c.area_nome, tem_imagem: !!c.imagem,
                 total_respostas: (c.respostas || []).length };
     if (c.anonimo) { d.autor_id = null; d.autor_nome = "Anônimo"; d.autor_perfil = null; }
     if (!completo) { delete d.imagem; delete d.respostas; }
@@ -132,7 +146,7 @@
     db.notificacoes.push({ id: id(), usuario_id, tipo: tipo === "novo_chamado_urgente" ? "novo_chamado" : tipo, chamado_id, titulo, lida: false, criado_em: agora() });
   }
   const podeGerenciar = (c, u) => u.perfil === "diretor" || u.perfil === "coordenador" || (u.perfil === "gestor" && c.area_id === u.area_id);
-  const visiveis = () => db.chamados.sort((a, b) => (a.criado_em < b.criado_em ? 1 : -1));
+  const visiveis = (u) => db.chamados.filter(c => pertence(c, u)).sort((a, b) => (a.criado_em < b.criado_em ? 1 : -1));
 
   // ---------------------------------------------------------------------------
   // Roteador: (método, caminho) → resposta
@@ -186,8 +200,10 @@
           const tipo = body.tipo ?? "reclamacao";
           if (!["reclamacao", "sugestao"].includes(tipo)) erro("Selecione um tipo de postagem válido.");
           const prio = (body.prioridade || "media").toLowerCase().replace("média", "media");
-          const mapa = { Infraestrutura: "Infraestrutura", Limpeza: "Limpeza", Convivência: "Coordenação", Pedagógico: "Coordenação", Alimentação: "Alimentação", Segurança: "Segurança", TI: "TI", Outros: "Geral" };
+          const mapa = categoriasPorArea;
           const area = db.areas.find((a) => a.nome === (mapa[body.categoria] || body.categoria)) || db.areas.find((a) => a.nome === "Geral");
+          if (!pertence({area_id: area.id}, u)) erro("Você só pode publicar na sua área.", 403);
+          if (!niveis.includes(prio)) erro("Prioridade inválida.");
           const c = { id: "c-" + id().slice(0, 10), titulo, descricao, tipo, categoria: body.categoria || "Outros", area_id: area.id, area_nome: area.nome,
                       status: "pendente", prioridade: prio, anonimo: !!body.anonimo, autor_id: u.id, autor_nome: u.nome, autor_perfil: u.perfil,
                       imagem: body.imagem || null, canal_prioridade_pedagogica: !!body.canal_prioridade_pedagogica && u.perfil === "professor",
@@ -206,10 +222,10 @@
         return lista.map((c) => chamadoParaApi(c, u));
       }
       if (partes[1] === "estatisticas") {
-        const lista = visiveis(u), cont = (f) => lista.filter(f).length, cats = {};
+        const lista = visiveis(u).map(c => ({...c, ...calcularPrazo(c)})), cont = (f) => lista.filter(f).length, cats = {};
         lista.forEach((c) => (cats[c.categoria] = (cats[c.categoria] || 0) + 1));
         const ordenadas = Object.fromEntries(Object.entries(cats).sort((a, b) => b[1] - a[1]));
-        return { total: lista.length,
+        return { total: lista.length, maior_espera: lista.reduce((n,c) => c.dias_aberto === null ? n : Math.max(n ?? 0, c.dias_aberto), null),
                  por_status: { pendente: cont((c) => c.status === "pendente"), em_analise: cont((c) => c.status === "em_analise"), resolvido: cont((c) => c.status === "resolvido") },
                  por_prioridade: { baixa: cont((c) => c.prioridade === "baixa"), media: cont((c) => c.prioridade === "media"), alta: cont((c) => c.prioridade === "alta"), urgente: cont((c) => c.prioridade === "urgente") },
                  por_categoria: ordenadas, taxa_resolucao: lista.length ? Math.round(cont((c) => c.status === "resolvido") / lista.length * 1000) / 10 : 0,
@@ -217,7 +233,7 @@
                  categoria_mais_frequente: Object.keys(ordenadas)[0] || null };
       }
       const c = db.chamados.find((x) => x.id === partes[1]);
-      if (!c) erro("Chamado não encontrado.", 404);
+      if (!c || !pertence(c, u)) erro("Chamado não encontrado.", 404);
       if (!partes[2]) {
         if (metodo === "DELETE") { exigirDiretor(); db.chamados = db.chamados.filter((x) => x.id !== c.id); salvar(); return null; }
         return chamadoParaApi(c, u, true);
@@ -227,7 +243,15 @@
         if (!podeGerenciar(c, u)) erro("Você só pode atualizar chamados da sua área.", 403);
         const s = (body.status || "").toLowerCase().replace(/em an[aá]lise/, "em_analise");
         if (!ROTULO_STATUS[s]) erro("status inválido.");
-        if (s !== c.status) { c.status = s; c.atualizado_em = agora(); notificar(c.autor_id, "status_atualizado", `Seu chamado "${c.titulo}" mudou para: ${ROTULO_STATUS[s]}`, c.id); salvar(); }
+        if (s !== c.status) {
+          if (s === "resolvido") {
+            c.prioridade_fechamento = calcularPrazo(c).prioridade;
+            for (const n of db.notificacoes) {
+              if (n.chamado_id === c.id && n.tipo === "prazo") n.lida = true;
+            }
+          }
+          if (c.status === "resolvido") { c.reaberto_em = agora(); delete c.prioridade_fechamento; }
+          c.status = s; c.atualizado_em = agora(); notificar(c.autor_id, "status_atualizado", `Seu chamado "${c.titulo}" mudou para: ${ROTULO_STATUS[s]}`, c.id); salvar(); }
         return chamadoParaApi(c, u);
       }
       if (partes[2] === "respostas") {
@@ -323,7 +347,30 @@
     // --- notificações ---
     if (partes[0] === "notificacoes") {
       const u = exigirLogin();
-      const minhas = db.notificacoes.filter((n) => n.usuario_id === u.id);
+      const permitidos = new Map(visiveis(u).map(c => [c.id, c]));
+      const minhas = db.notificacoes.filter(n => n.usuario_id === u.id && (!n.chamado_id || permitidos.has(n.chamado_id)));
+      // O sino consulta esta rota ao entrar e a cada 30s. O identificador evita
+      // repetições entre abas. Após uma ausência, só avisamos a faixa atual.
+      if (metodo === "GET" && pref(u, "prazos")) {
+        const existentes = new Set(minhas.map(n => n.id));
+        let mudou = false;
+        for (const c of permitidos.values()) {
+          if (c.status === "resolvido" || !(podeGerenciar(c,u) || c.autor_id === u.id)) continue;
+          const prazo = calcularPrazo(c);
+          if (!prazo.marco) continue;
+          const codigo = ["prazo", u.id, c.id, Date.parse(c.reaberto_em || c.criado_em), prazo.marco].join("-");
+          if (existentes.has(codigo)) continue;
+          for (const n of minhas) {
+            if (n.tipo === "prazo" && n.chamado_id === c.id) n.lida = true;
+          }
+          const aviso = { id: codigo, usuario_id: u.id, tipo: "prazo", chamado_id: c.id, titulo: c.titulo,
+            dias: prazo.dias_aberto, prioridade: prazo.prioridade, lida: false, criado_em: agora() };
+          db.notificacoes.push(aviso);
+          minhas.push(aviso);
+          mudou = true;
+        }
+        if (mudou) salvar();
+      }
       if (!partes[1]) return minhas.sort((a, b) => (a.criado_em < b.criado_em ? 1 : -1)).slice(0, 50);
       if (partes[1] === "nao-lidas") return { total: minhas.filter((n) => !n.lida).length };
       if (partes[1] === "ler-todas") { minhas.forEach((n) => (n.lida = true)); salvar(); return { mensagem: "Todas as notificações foram marcadas como lidas." }; }
@@ -348,6 +395,7 @@
   carregar();
   window.API_DEMO = {
     ativo: true,
+    categoriasPorArea,
     reiniciar,
     async chamar(path, options = {}) {
       await new Promise((r) => setTimeout(r, 120));

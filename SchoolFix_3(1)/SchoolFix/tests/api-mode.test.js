@@ -13,13 +13,14 @@ function storage(values = {}) {
   };
 }
 
-function navegador({ search = "", local = {} } = {}) {
+function navegador({ search = "", local = {}, Relogio = Date } = {}) {
   const chamadas = [];
   const window = {
     location: { protocol: "https:", hostname: "schoolfix.test", search, pathname: "/index.html" },
     sessionStorage: storage(),
   };
   const contexto = {
+    Date: Relogio,
     window,
     localStorage: storage(local),
     sessionStorage: window.sessionStorage,
@@ -39,7 +40,7 @@ function navegador({ search = "", local = {} } = {}) {
   return { window, chamadas };
 }
 
-test("a suggestion with an image appears to every profile in the shared browser demo", async () => {
+test("postagem com foto respeita a área dos gestores e mantém o anonimato", async () => {
   const browser = navegador({ search: "?demo=1" });
   assert.equal(browser.window.API_DEMO.ativo, true);
   const login = await browser.window.apiFetch("/api/auth/login", {
@@ -70,6 +71,11 @@ test("a suggestion with an image appears to every profile in the shared browser 
     browser.window.setToken(token);
     const lista = await browser.window.apiFetch("/api/chamados");
     const visivel = lista.find((item) => item.id === criada.id);
+    if (["demo-u-glimp", "demo-u-gti"].includes(token)) {
+      assert.equal(visivel, undefined);
+      await assert.rejects(browser.window.apiFetch("/api/chamados/" + criada.id), /não encontrado/);
+      continue;
+    }
     assert.ok(visivel, "postagem deve estar visível para " + token);
     assert.equal(visivel.tipo, "sugestao");
     assert.equal(visivel.tem_imagem, true);
@@ -88,7 +94,7 @@ test("a suggestion with an image appears to every profile in the shared browser 
   browser.window.setToken("demo-u-glimp");
   await assert.rejects(
     browser.window.apiFetch("/api/chamados/" + criada.id + "/status", { method: "PUT", body: { status: "resolvido" } }),
-    /sua área/,
+    /não encontrado/,
   );
   browser.window.setToken("demo-u-ginfra");
   const resposta = await browser.window.apiFetch("/api/chamados/" + criada.id + "/respostas", {
@@ -104,7 +110,7 @@ test("every user portal exposes the shared list, suggestion filter, image detail
       ? "reclamacoes.html"
       : "minhas-reclamacoes.html";
     const html = fs.readFileSync(path.join(root, perfil, arquivo), "utf8");
-    assert.match(html, /Postagens da Escola/);
+    assert.match(html, perfil === "gestor" ? /Postagens da área/ : /Postagens da Escola/);
     assert.match(html, /data-tipo="sugestao"/);
     assert.match(html, /tabela-scroll/);
     assert.match(html, /detalhe-imagem/);
@@ -151,4 +157,62 @@ test("image selection rejects non-images and oversized files, and clears stale p
   assert.equal(preview.src, "data:image/png;base64,valid");
   assert.equal(container.hidden, false);
   assert.match(label.innerHTML, /foto\.png/);
+});
+
+test("mural, detalhe, relatórios e sino seguem a área do gestor", async () => {
+  const { window: w } = navegador();
+  for (const [token,area,total] of [["ginfra","a-infra",3],["glimp","a-limp",1],["gti","a-ti",1],["dir",null,8],["coord",null,8]]) {
+    w.setToken("demo-u-" + token);
+    const lista = await w.apiFetch("/api/chamados");
+    assert.equal(lista.length,total);
+    if (area) assert.ok(lista.every(c => c.area_id === area));
+    const stats = await w.apiFetch("/api/chamados/estatisticas");
+    assert.equal(stats.total,total);
+    assert.equal(Object.values(stats.por_prioridade).reduce((a,b) => a+b,0),total);
+    const sino = await w.apiFetch("/api/notificacoes");
+    assert.ok(sino.every(n => !n.chamado_id || lista.some(c => c.id === n.chamado_id)));
+  }
+  w.setToken("demo-u-ginfra");
+  await assert.rejects(w.apiFetch("/api/chamados", {method:"POST",body:{titulo:"Novo item",descricao:"Computador sem vídeo",categoria:"TI"}}), /sua área/);
+});
+
+test("faixas de espera, alerta único, preferência, resolução e reabertura", async () => {
+  const local = {};
+  let instante = Date.now();
+  class Relogio extends Date {
+    constructor(...args) { super(...(args.length ? args : [instante])); }
+    static now() { return instante; }
+  }
+  const { window: w } = navegador({local, Relogio});
+  w.setToken("demo-u-ginfra");
+  const mudar = f => {
+    const db = JSON.parse(local.schoolfix_demo_db);
+    f(db.chamados.find(c => c.id === "c-3"), db.usuarios.find(u => u.id === "u-ginfra"));
+    local.schoolfix_demo_db = JSON.stringify(db);
+  };
+  const inicio = instante;
+  mudar(c => { c.criado_em = new Date(inicio).toISOString(); c.prioridade = "baixa"; });
+  const dias = n => { instante = inicio + n * 86400000; };
+  const detalhe = () => w.apiFetch("/api/chamados/c-3");
+  const alertas = async () => (await w.apiFetch("/api/notificacoes")).filter(n => n.tipo === "prazo" && n.chamado_id === "c-3");
+  for (const [n,prioridade,qtd] of [[1.99,"baixa",0],[2,"media",1],[3,"media",1],[4,"alta",2],[7,"urgente",3],[12,"urgente",3]]) {
+    dias(n);
+    const c = await detalhe();
+    assert.equal(c.dias_aberto,Math.floor(n));
+    assert.equal(c.prioridade,prioridade);
+    assert.equal((await alertas()).length,qtd);
+    assert.equal((await alertas()).filter(n => !n.lida).length, Math.min(1, qtd));
+  }
+  const status = s => w.apiFetch("/api/chamados/c-3/status",{method:"PUT",body:{status:s}});
+  assert.equal((await status("em_analise")).prioridade,"urgente");
+  const fim = await status("resolvido");
+  assert.equal(fim.dias_aberto,null);
+  assert.ok((await alertas()).every(n => n.lida));
+  assert.equal(fim.prioridade,"urgente");
+  assert.equal((await status("pendente")).dias_aberto,0);
+  mudar((c,u) => {instante += 3*86400000; u.preferencias.notificacoes.prazos=false;});
+  assert.equal((await alertas()).length,3);
+  mudar((c,u) => {u.preferencias.notificacoes.prazos=true; c.prioridade="alta";});
+  assert.equal((await detalhe()).prioridade,"alta");
+  assert.equal((await alertas()).length,4);
 });

@@ -82,12 +82,11 @@
           <section class="inicio">
             <div class="inicio-topo">
               <div><h1 class="greeting-title" id="greeting-title" data-i18n="Olá!">Olá!</h1>
-              <p class="greeting-sub" data-i18n="Acompanhe as reclamações e sugestões da escola.">Acompanhe as reclamações e sugestões da escola.</p></div>
-              <a class="btn btn-primary" href="reclamacoes.html?status=pendente"><i class="ti ti-list" aria-hidden="true"></i><span data-i18n="Revisar pendentes">Revisar pendentes</span></a>
+              </div>
+              <a class="btn btn-primary" href="nova-ocorrencia.html"><i class="ti ti-plus" aria-hidden="true"></i><span data-i18n="Nova postagem">Nova postagem</span></a>
             </div>
             <div class="inicio-escopo">
               <h2 class="card-title" id="escopo-inicio" data-i18n="Toda a escola">Toda a escola</h2>
-              <a class="link-action" href="nova-ocorrencia.html"><i class="ti ti-plus" aria-hidden="true"></i><span data-i18n="Nova postagem">Nova postagem</span></a>
             </div>
             <div class="indicadores">
               <a class="card indicador ind-total" href="reclamacoes.html">
@@ -103,13 +102,13 @@
                 <i class="ti ti-circle-check" aria-hidden="true"></i><span class="indicador-valor" id="kpi-resolvidas">—</span><span data-i18n="Resolvidas">Resolvidas</span>
               </a>
             </div>
-            <div class="inicio-colunas">
+            <div class="fila-gestao">
               <section class="card painel-lista">
-                <div class="card-title-row"><h2 class="card-title" data-i18n="Aguardando análise">Aguardando análise</h2>
-                  <a class="link-action" href="reclamacoes.html?status=pendente" data-i18n="Ver todas">Ver todas</a></div>
+                <div class="card-title-row"><h2 class="card-title" data-i18n="Fila de atendimento">Fila de atendimento</h2>
+                  <a class="link-action" href="reclamacoes.html?status=aberto" data-i18n="Abrir fila">Abrir fila</a></div>
                 <ul id="tabela-recentes" class="lista-inicio"><li data-i18n="Carregando...">Carregando...</li></ul>
               </section>
-              <div class="inicio-lateral"><section class="card"><h2 class="card-title" data-i18n="Por categoria">Por categoria</h2><div id="mapa-categorias"></div></section><section class="card painel-atalhos"><h2 class="card-title" data-i18n="Atalhos">Atalhos</h2><a class="atalho" href="mensagens.html"><i class="ti ti-mail" aria-hidden="true"></i><span><strong data-i18n="Mensagens Diretas">Mensagens Diretas</strong><small data-i18n="Leia e responda em particular.">Leia e responda em particular.</small></span><i class="ti ti-chevron-right" aria-hidden="true"></i></a><a class="atalho" href="relatorios.html"><i class="ti ti-chart-bar" aria-hidden="true"></i><span><strong data-i18n="Relatórios">Relatórios</strong><small data-i18n="Consulte indicadores e exporte os dados.">Consulte indicadores e exporte os dados.</small></span><i class="ti ti-chevron-right" aria-hidden="true"></i></a></section></div>
+              <details class="regra-prazo"><summary data-i18n="Como funciona a prioridade?">Como funciona a prioridade?</summary><p data-i18n="A prioridade mínima passa a média após 2 dias, alta após 4 e urgente após 7. Em caso de empate, o chamado mais antigo vem primeiro.">A prioridade mínima passa a média após 2 dias, alta após 4 e urgente após 7. Em caso de empate, o chamado mais antigo vem primeiro.</p></details>
             </div>
           </section>
         </main>

@@ -42,7 +42,7 @@
         <nav class="nav-items" aria-label="Menu principal" data-i18n-aria-label="Menu principal">
           <a class="nav-item" href="index.html"><i class="ti ti-home" aria-hidden="true"></i><span data-i18n="Início">Início</span></a>
           <p class="nav-section" data-i18n="Postagens">Postagens</p>
-          <a class="nav-item" href="reclamacoes.html"><i class="ti ti-list" aria-hidden="true"></i><span data-i18n="Mural da escola">Mural da escola</span></a>
+          <a class="nav-item" href="reclamacoes.html"><i class="ti ti-list" aria-hidden="true"></i><span data-i18n="Mural da área">Mural da área</span></a>
           <a class="nav-item" href="nova-ocorrencia.html"><i class="ti ti-plus" aria-hidden="true"></i><span data-i18n="Nova postagem">Nova postagem</span></a>
           <p class="nav-section" data-i18n="Comunicação">Comunicação</p>
           <a class="nav-item" href="chat.html"><i class="ti ti-message-2" aria-hidden="true"></i><span data-i18n="Chat Geral">Chat Geral</span></a>
@@ -84,11 +84,8 @@
               <h1 class="card-title" style="font-size: 24px; margin: 0 0 4px" data-i18n="Relatórios">
                 Relatórios
               </h1>
-              <p class="greeting-sub" style="margin: 0" data-i18n="Métricas analíticas com base nos chamados reais do banco de dados.">
-                Métricas analíticas com base nos chamados reais do banco de
-                dados.
-              </p>
-              <button class="btn btn-outline" id="btn-exportar" title="Formato definido em Configurações" data-i18n-title="Formato definido em Configurações"><i class="ti ti-download" aria-hidden="true"></i> <span data-i18n="Exportar">Exportar</span></button>
+              <p class="area-relatorio" data-area-gestor></p>
+              <button class="btn btn-primary" id="btn-exportar" title="Formato definido em Configurações" data-i18n-title="Formato definido em Configurações"><i class="ti ti-download" aria-hidden="true"></i> <span data-i18n="Exportar">Exportar</span></button>
             </div>
 
             <!-- Gráficos Dinâmicos -->
@@ -103,20 +100,20 @@
                 </div>
                 <div
                   class="chart-container">
-                  <canvas role="img" aria-label="Visão por Prioridade" data-i18n-aria-label="Visão por Prioridade" id="chartPrioridade"></canvas>
+                  <canvas role="img" aria-label="Visão por Prioridade" id="chartPrioridade"></canvas>
                 </div>
               </div>
 
-              <!-- Volume por Categoria -->
+              <!-- Chamados por status -->
               <div class="card chart-card">
                 <div class="card-title-row" style="margin-bottom: 12px">
-                  <h3 class="card-title" style="font-size: 16px" data-i18n="Volume por Categoria">
-                    Volume por Categoria
+                  <h3 class="card-title" style="font-size: 16px" data-i18n="Chamados por status">
+                    Chamados por status
                   </h3>
                 </div>
                 <div
                   class="chart-container">
-                  <canvas role="img" aria-label="Volume por Categoria" data-i18n-aria-label="Volume por Categoria" id="chartCategoria"></canvas>
+                  <canvas role="img" aria-label="Chamados por status" id="chartCategoria"></canvas>
                 </div>
               </div>
             </div>
@@ -134,15 +131,15 @@
                 <div class="stat-note" id="stat-taxa-nota">&nbsp;</div>
               </div>
               <div class="card stat-card">
-                <div class="stat-label" data-i18n="Categoria Mais Frequente">Categoria Mais Frequente</div>
+                <div class="stat-label" data-i18n="Maior espera">Maior espera</div>
                 <div
                   class="stat-value"
-                  id="stat-categoria"
+                  id="stat-espera"
                   style="font-size: 20px"
                 >
                   —
                 </div>
-                <div class="stat-note" id="stat-categoria-nota">&nbsp;</div>
+                <div class="stat-note" id="stat-espera-nota">&nbsp;</div>
               </div>
               <div class="card stat-card">
                 <div class="stat-label" data-i18n="Chamados Urgentes">Chamados Urgentes</div>

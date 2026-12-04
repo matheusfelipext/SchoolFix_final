@@ -6,6 +6,18 @@ const TAMANHO_MAX_IMAGEM = 2 * 1024 * 1024; // 2 MB
 
 document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("form-nova-ocorrencia");
+  const usuario = getUsuario();
+  if (usuario?.perfil === "gestor") {
+    const categoria = document.getElementById("categoria");
+    for (const opt of Array.from(categoria.options)) {
+      if (window.API_DEMO.categoriasPorArea[opt.value] !== usuario.area_nome) opt.remove();
+    }
+    categoria.disabled = categoria.options.length < 2;
+    if (!categoria.options.length) {
+      form.querySelector("[type=submit]").disabled = true;
+      toast("Nenhuma área atribuída.", "erro");
+    }
+  }
   const inputImg = document.getElementById("oc-imagem");
 
   if (inputImg) {

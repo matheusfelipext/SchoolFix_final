@@ -27,6 +27,8 @@ function preencherCards(s) {
   set("stat-categoria", t(s.categoria_mais_frequente || "—"));
   const qtdCat = s.categoria_mais_frequente ? s.por_categoria[s.categoria_mais_frequente] : 0;
   set("stat-categoria-nota", qtdCat ? t("{n} ocorrências nesta categoria", {n: qtdCat}) : "");
+  set("stat-espera", s.maior_espera === null ? "—" : s.maior_espera === 1 ? t("1 dia") : s.maior_espera === 0 ? t("Menos de 1 dia") : t("{n} dias", {n:s.maior_espera}));
+  set("stat-espera-nota", t("Entre chamados em aberto"));
   set("stat-urgentes", s.urgentes_abertos);
 }
 
@@ -46,6 +48,8 @@ function desenharGraficos(s) {
 
   // --- Donut de prioridades ---
   const cvP = document.getElementById("chartPrioridade");
+  const distribuicao = ["baixa","media","alta","urgente"].map(k => t(ROTULO_PRIORIDADE[k]) + " (" + s.por_prioridade[k] + ")");
+  cvP.setAttribute("aria-label", distribuicao.join(", "));
   if (chartPrioridade) chartPrioridade.destroy();
   chartPrioridade = new Chart(cvP, {
     type: "doughnut",
@@ -65,10 +69,10 @@ function desenharGraficos(s) {
       }
     }],
     data: {
-      labels: ["Baixa", "Média", "Alta", "Urgente"].map(k => t(k)),
+      labels: distribuicao,
       datasets: [{
         data: [s.por_prioridade.baixa, s.por_prioridade.media, s.por_prioridade.alta, s.por_prioridade.urgente],
-        backgroundColor: [cor.paleta[0], cor.paleta[1], cor.paleta[2], cor.paleta[3]],
+        backgroundColor: ["#14976d", "#e0a110", "#e86420", "#c8294a"],
         borderColor: cor.fundo, borderWidth: 2,
       }],
     },
@@ -81,16 +85,19 @@ function desenharGraficos(s) {
   // --- Barras por categoria ---
   const cvC = document.getElementById("chartCategoria");
   if (chartCategoria) chartCategoria.destroy();
-  cvC.parentElement.style.height = Math.max(240, Object.keys(s.por_categoria).length * 35 + 36) + "px";
-  const labels = Object.keys(s.por_categoria);
+  const grupos = getUsuario().perfil === "gestor" ?
+    { "Pendente": s.por_status.pendente, "Em Análise": s.por_status.em_analise, "Resolvido": s.por_status.resolvido } : s.por_categoria;
+  cvC.parentElement.style.height = Math.max(240, Object.keys(grupos).length * 35 + 36) + "px";
+  const labels = Object.keys(grupos);
+  cvC.setAttribute("aria-label", labels.map(k => t(k) + " (" + grupos[k] + ")").join(", ") || t("Sem dados"));
   chartCategoria = new Chart(cvC, {
     type: "bar",
     data: {
       labels: labels.length ? labels.map(k => t(k)) : [t("Sem dados")],
       datasets: [{
         label: t("Quantidade"),
-        data: labels.length ? Object.values(s.por_categoria) : [0],
-        backgroundColor: labels.map((_, i) => cor.paleta[(i + 4) % cor.paleta.length]),
+        data: labels.length ? Object.values(grupos) : [0],
+        backgroundColor: getUsuario().perfil === "gestor" ? ["#ce8415","#3071dd","#14976d"] : labels.map((_, i) => cor.paleta[(i + 4) % cor.paleta.length]),
         borderRadius: 6, maxBarThickness: 38,
       }],
     },

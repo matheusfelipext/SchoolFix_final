@@ -27,9 +27,20 @@ document.addEventListener("DOMContentLoaded", async () => {
     campo("tabela-reclamacoes").innerHTML = linhaVazia(7, e.message);
     return;
   }
+  acompanharPrazos(lista, atualizarPrazos);
   restaurarVista();
   window.addEventListener("popstate", restaurarVista);
 });
+
+async function atualizarPrazos() {
+  try {
+    lista = await apiFetch("/api/chamados");
+    acompanharPrazos(lista, atualizarPrazos);
+    const atual = lista.find(c => c.id === selecionadoId);
+    if (atual) exibirPrazo(atual);
+    else if (!selecionadoId) renderizarTabela();
+  } catch (erro) { toast(erro.message, "erro"); }
+}
 
 function restaurarVista() {
   const query = new URLSearchParams(location.search);
@@ -88,11 +99,12 @@ function renderizarTabela() {
   const escopo = campo("escopo").value;
 
   const filtradas = filtrarEscopo(lista, escopo).filter((c) => {
-    const okStatus = !filtroStatus || c.status === filtroStatus;
+    const okStatus = filtroStatus === "aberto" ? c.status !== "resolvido" : !filtroStatus || c.status === filtroStatus;
     const texto = normalizarBusca(`${c.titulo} ${c.autor_nome || ""} ${c.protocolo} ${t(c.categoria)} ${rotuloTipo(c)}`);
     return okStatus && (!filtroTipo || tipoPostagem(c) === filtroTipo) && texto.includes(termo);
   });
 
+  if (["gestor", "diretor", "coordenador"].includes(getUsuario()?.perfil)) filtradas.sort(ordenarAtendimento);
   // paginação: recorta só a fatia da página atual
   const totalPaginas = Math.max(1, Math.ceil(filtradas.length / POR_PAGINA));
   if (pagina > totalPaginas) pagina = totalPaginas;      // o filtro encolheu a lista? volta para a última válida
@@ -124,10 +136,10 @@ function renderizarTabela() {
       <td data-rotulo="${t("Prioridade")}">${badgePrioridade(c.prioridade)}</td>
       <td data-rotulo="${t("Autor")}">${escapeHtml(c.anonimo ? t("Anônimo") : c.autor_nome || "—")}</td>
       <td data-rotulo="${t("Status")}">${badgeStatus(c.status)}</td>
-      <td data-rotulo="${t("Data")}">${formatarData(c.criado_em)}</td>
+      <td data-rotulo="${t("Data")}">${formatarData(c.criado_em)}${tempoAberto(c) ? `<small class="tempo-aberto">${tempoAberto(c)}</small>` : ""}</td>
       <td style="text-align:center">
         <button type="button" class="btn-tbl btn-tbl-edit" data-detalhe="${escapeHtml(c.id)}" aria-label="${escapeHtml(t("Ver detalhes de {titulo}", {titulo:c.titulo}))}" title="Ver detalhes" data-i18n-title="Ver detalhes">
-          <i class="ti ti-eye"></i> <span data-i18n="Ver">Ver</span>
+          <i class="ti ti-eye"></i> <span data-i18n="Ver detalhes">Ver detalhes</span>
         </button>
       </td>
     </tr>`).join("");
@@ -186,6 +198,12 @@ function configurarFiltros() {
   });
 }
 
+function exibirPrazo(c) {
+  campo("detalhe-protocolo").textContent = [rotuloTipo(c), "#" + c.protocolo, tempoAberto(c)].filter(Boolean).join(" · ");
+  document.getElementById("detalhe-badge-prioridade").innerHTML = badgePrioridade(c.prioridade) +
+      (c.prioridade_original !== c.prioridade ? `<small class="tempo-aberto">${t("Prioridade inicial: {prioridade}", {prioridade:t(ROTULO_PRIORIDADE[c.prioridade_original])})}</small>` : "");
+}
+
 async function abrirDetalhes(id) {
   const novo = selecionadoId !== id;
   selecionadoId = id;
@@ -198,12 +216,11 @@ async function abrirDetalhes(id) {
     const podeGerir = usuario?.perfil === "diretor" || usuario?.perfil === "coordenador" ||
       (usuario?.perfil === "gestor" && c.area_id === usuario.area_id);
 
-    set("detalhe-protocolo", `${rotuloTipo(c)} · #${c.protocolo}`);
+    exibirPrazo(c);
     set("detalhe-titulo", c.titulo);
     const autor = c.anonimo ? t("Anônimo") : (c.autor_nome || "—");
     set("detalhe-meta", t("Por {autor} • {categoria} • Área: {area} • {data}", {autor, categoria: t(c.categoria), area: t(c.area || "—"), data: formatarData(c.criado_em, true)}));
     set("detalhe-descricao", c.descricao);
-    document.getElementById("detalhe-badge-prioridade").innerHTML = badgePrioridade(c.prioridade);
     const selStatus = document.getElementById("detalhe-status");
     if (selStatus) selStatus.value = c.status;
     const badgeAtual = document.getElementById("detalhe-badge-status");   // "Status atual" (aluno/professor)
@@ -264,6 +281,7 @@ function configurarAcoesDetalhe() {
       const atualizado = await apiFetch(`/api/chamados/${selecionadoId}/status`, { method: "PUT", body: { status } });
       const idx = lista.findIndex((c) => c.id === atualizado.id);
       if (idx >= 0) lista[idx] = atualizado;
+      acompanharPrazos(lista, atualizarPrazos);
       renderizarTabela();
       if (atualizado.id === selecionadoId) await abrirDetalhes(atualizado.id);
       toast("Status atualizado!", "sucesso");
