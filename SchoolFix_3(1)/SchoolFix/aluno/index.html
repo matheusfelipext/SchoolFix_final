@@ -32,17 +32,22 @@
 
     <input type="checkbox" id="menu-aberto" class="menu-toggle-check" aria-label="Abrir menu"  data-i18n-aria-label="Abrir menu"/>
     <div class="app">
-      <aside class="sidebar" aria-label="Barra lateral" data-i18n-aria-label="Barra lateral">
+      <aside id="menu-principal" class="sidebar" aria-label="Barra lateral" data-i18n-aria-label="Barra lateral">
         <div class="logo-wrap">
           <img src="../imagens/logo.png" class="logo-img" alt="Logo SchoolFix"  data-i18n-alt="Logo SchoolFix"/>
           <span class="brand-name" data-i18n="SchoolFix">SchoolFix</span>
+          <button class="fechar-menu" type="button" aria-label="Fechar menu" data-i18n-aria-label="Fechar menu"><i class="ti ti-x" aria-hidden="true"></i></button>
         </div>
         <nav class="nav-items" aria-label="Menu principal" data-i18n-aria-label="Menu principal">
-          <a class="nav-item active" aria-current="page" href="index.html"><i class="ti ti-home" aria-hidden="true"></i><span data-i18n="Início">Início</span></a>
-          <a class="nav-item" href="nova-reclamacao.html"><i class="ti ti-plus" aria-hidden="true"></i><span data-i18n="Nova Postagem">Nova Postagem</span></a>
-          <a class="nav-item" href="minhas-reclamacoes.html"><i class="ti ti-list" aria-hidden="true"></i><span data-i18n="Postagens da Escola">Postagens da Escola</span></a>
+          <a aria-current="page" class="nav-item active" href="index.html"><i class="ti ti-home" aria-hidden="true"></i><span data-i18n="Início">Início</span></a>
+          <p class="nav-section" data-i18n="Postagens">Postagens</p>
+          <a class="nav-item" href="minhas-reclamacoes.html"><i class="ti ti-list" aria-hidden="true"></i><span data-i18n="Mural da escola">Mural da escola</span></a>
+          <a class="nav-item" href="nova-reclamacao.html"><i class="ti ti-plus" aria-hidden="true"></i><span data-i18n="Nova postagem">Nova postagem</span></a>
+          <p class="nav-section" data-i18n="Comunicação">Comunicação</p>
           <a class="nav-item" href="chat.html"><i class="ti ti-message-2" aria-hidden="true"></i><span data-i18n="Chat Geral">Chat Geral</span></a>
           <a class="nav-item" href="fale-direcao.html"><i class="ti ti-mail" aria-hidden="true"></i><span data-i18n="Fale com a Direção">Fale com a Direção</span></a>
+          <p class="nav-section" data-i18n="Minha conta">Minha conta</p>
+          <a class="nav-item" href="grade.html"><i class="ti ti-calendar-event" aria-hidden="true"></i><span data-i18n="Grade de horários">Grade de horários</span></a>
           <a class="nav-item" href="perfil.html"><i class="ti ti-user" aria-hidden="true"></i><span data-i18n="Perfil">Perfil</span></a>
           <a class="nav-item" href="configuracao.html"><i class="ti ti-settings" aria-hidden="true"></i><span data-i18n="Configurações">Configurações</span></a>
         </nav>
@@ -73,36 +78,37 @@
         </header>
 
         <main class="content-area" id="conteudo">
-          <section class="view active">
-            <h1 class="greeting-title" id="greeting-title" data-i18n="Olá!">Olá!</h1>
-            <p class="greeting-sub" data-i18n="Aqui está o resumo das suas postagens.">Aqui está o resumo das suas postagens.</p>
-
-            <div class="kpi-row">
-              <div class="card kpi-card"><div class="kpi-top"><span class="kpi-label" data-i18n="Postagens da Escola">Postagens da Escola</span><i class="ti ti-folder" aria-hidden="true"></i></div><div class="kpi-value" id="kpi-total">—</div></div>
-              <div class="card kpi-card"><div class="kpi-top"><span class="kpi-label" data-i18n="Pendentes">Pendentes</span><i class="ti ti-clock" aria-hidden="true"></i></div><div class="kpi-value" id="kpi-pendentes">—</div></div>
-              <div class="card kpi-card"><div class="kpi-top"><span class="kpi-label" data-i18n="Em Análise">Em Análise</span><i class="ti ti-eye" aria-hidden="true"></i></div><div class="kpi-value" id="kpi-analise">—</div></div>
-              <div class="card kpi-card"><div class="kpi-top"><span class="kpi-label" data-i18n="Resolvidas">Resolvidas</span><i class="ti ti-circle-check" aria-hidden="true"></i></div><div class="kpi-value" id="kpi-resolvidas">—</div></div>
+          <section class="inicio">
+            <div class="inicio-topo">
+              <div><h1 class="greeting-title" id="greeting-title" data-i18n="Olá!">Olá!</h1>
+              <p class="greeting-sub" data-i18n="Acompanhe suas reclamações e sugestões.">Acompanhe suas reclamações e sugestões.</p></div>
+              <a class="btn btn-primary" href="nova-reclamacao.html"><i class="ti ti-plus" aria-hidden="true"></i><span data-i18n="Nova postagem">Nova postagem</span></a>
             </div>
-
-            <div class="dashboard-grid">
-              <div class="card">
-                <div class="card-title-row">
-                  <h2 class="card-title" data-i18n="Postagens Recentes">Postagens Recentes</h2>
-                  <a class="link-action" href="minhas-reclamacoes.html" data-i18n="Ver todas">Ver todas</a>
-                </div>
-                <table>
-                  <caption class="visualmente-oculto" data-i18n="Postagens mais recentes">Postagens mais recentes</caption>
-                  <thead><tr><th scope="col" data-i18n="Título">Título</th><th scope="col" data-i18n="Categoria">Categoria</th><th scope="col" data-i18n="Status">Status</th><th scope="col" data-i18n="Data">Data</th></tr></thead>
-                  <tbody id="tabela-recentes"><tr><td colspan="4" class="td-vazio" data-i18n="Carregando...">Carregando...</td></tr></tbody>
-                  <tfoot><tr><td colspan="4" class="tabela-rodape" id="rodape-recentes"></td></tr></tfoot>
-                </table>
-              </div>
-              <div class="card">
-                <h2 class="card-title" style="margin-bottom: 20px" data-i18n="Atalhos">Atalhos</h2>
-                <a class="btn btn-primary" href="nova-reclamacao.html" style="display:block;text-align:center;margin-bottom:10px"><i class="ti ti-plus" aria-hidden="true"></i> <span data-i18n="Nova Postagem">Nova Postagem</span></a>
-                <a class="btn btn-outline" href="fale-direcao.html" style="display:block;text-align:center;margin-bottom:10px"><i class="ti ti-mail" aria-hidden="true"></i> <span data-i18n="Fale com a Direção">Fale com a Direção</span></a>
-                <a class="btn btn-outline" href="chat.html" style="display:block;text-align:center"><i class="ti ti-message-2" aria-hidden="true"></i> <span data-i18n="Chat Geral">Chat Geral</span></a>
-              </div>
+            <div class="inicio-escopo">
+              <h2 class="card-title" id="escopo-inicio" data-i18n="Minhas postagens">Minhas postagens</h2>
+              <a class="link-action" href="minhas-reclamacoes.html"><i class="ti ti-list" aria-hidden="true"></i><span data-i18n="Mural da escola">Mural da escola</span></a>
+            </div>
+            <div class="indicadores">
+              <a class="card indicador ind-total" href="minhas-reclamacoes.html?escopo=minhas">
+                <i class="ti ti-folder" aria-hidden="true"></i><span class="indicador-valor" id="kpi-total">—</span><span data-i18n="Total">Total</span>
+              </a>
+<a class="card indicador ind-pendentes" href="minhas-reclamacoes.html?escopo=minhas&amp;status=pendente">
+                <i class="ti ti-clock" aria-hidden="true"></i><span class="indicador-valor" id="kpi-pendentes">—</span><span data-i18n="Pendentes">Pendentes</span>
+              </a>
+<a class="card indicador ind-analise" href="minhas-reclamacoes.html?escopo=minhas&amp;status=em_analise">
+                <i class="ti ti-eye" aria-hidden="true"></i><span class="indicador-valor" id="kpi-analise">—</span><span data-i18n="Em Análise">Em Análise</span>
+              </a>
+<a class="card indicador ind-resolvidas" href="minhas-reclamacoes.html?escopo=minhas&amp;status=resolvido">
+                <i class="ti ti-circle-check" aria-hidden="true"></i><span class="indicador-valor" id="kpi-resolvidas">—</span><span data-i18n="Resolvidas">Resolvidas</span>
+              </a>
+            </div>
+            <div class="inicio-colunas">
+              <section class="card painel-lista">
+                <div class="card-title-row"><h2 class="card-title" data-i18n="Minhas postagens recentes">Minhas postagens recentes</h2>
+                  <a class="link-action" href="minhas-reclamacoes.html?escopo=minhas" data-i18n="Ver todas">Ver todas</a></div>
+                <ul id="tabela-recentes" class="lista-inicio"><li data-i18n="Carregando...">Carregando...</li></ul>
+              </section>
+              <div class="inicio-lateral"><section class="card painel-atalhos"><h2 class="card-title" data-i18n="Atalhos">Atalhos</h2><a class="atalho" href="fale-direcao.html"><i class="ti ti-lock" aria-hidden="true"></i><span><strong data-i18n="Fale com a Direção">Fale com a Direção</strong><small data-i18n="Conversa privada com a direção.">Conversa privada com a direção.</small></span><i class="ti ti-chevron-right" aria-hidden="true"></i></a><a class="atalho" href="chat.html"><i class="ti ti-message-2" aria-hidden="true"></i><span><strong data-i18n="Chat Geral">Chat Geral</strong><small data-i18n="Participe dos canais da escola.">Participe dos canais da escola.</small></span><i class="ti ti-chevron-right" aria-hidden="true"></i></a><a class="atalho" href="grade.html"><i class="ti ti-calendar-event" aria-hidden="true"></i><span><strong data-i18n="Grade de horários">Grade de horários</strong><small data-i18n="Consulte seus horários da semana.">Consulte seus horários da semana.</small></span><i class="ti ti-chevron-right" aria-hidden="true"></i></a></section></div>
             </div>
           </section>
         </main>

@@ -181,12 +181,24 @@ function paginaReclamacoes() {
   return ["aluno", "professor"].includes(getUsuario()?.perfil) ? "minhas-reclamacoes.html" : "reclamacoes.html";
 }
 
+function filtrarEscopo(lista, escopo) {
+  if (escopo === "minhas") return lista.filter(c => c.meu);
+  if (escopo === "area") {
+    const area = getUsuario()?.area_id;
+    return lista.filter(c => area && c.area_id === area);
+  }
+  return lista;
+}
+
 function ajustarSidebar() {
   const atual = window.location.pathname.split("/").pop() || "index.html";
   const perfil = getUsuario()?.perfil;
   document.querySelectorAll(".sidebar .nav-item").forEach((link) => {
     const href = (link.getAttribute("href") || "").split("/").pop();
-    link.classList.toggle("active", href === atual);
+    const ativo = href === atual || (atual === "perfil-editar.html" && href === "perfil.html");
+    link.classList.toggle("active", ativo);
+    if (ativo) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
     const permitidos = PAGINAS_POR_PERFIL[href];
     if (permitidos && !permitidos.includes(perfil)) link.style.display = "none";
   });
@@ -299,6 +311,30 @@ document.addEventListener("DOMContentLoaded", () => {
 
   preencherHeader();
   ajustarSidebar();
+  const menu = document.getElementById("menu-aberto");
+  const fechar = document.querySelector(".fechar-menu");
+  const principal = document.querySelector(".main");
+  const celular = matchMedia("(max-width: 768px)");
+  function atualizarMenu() {
+    const aberto = celular.matches && menu.checked;
+    principal.inert = aberto;
+    menu.setAttribute("aria-expanded", String(aberto));
+    if (aberto) fechar.focus();
+  }
+  function fecharMenu() {
+    menu.checked = false;
+    atualizarMenu();
+    menu.focus();
+  }
+  menu.setAttribute("aria-controls", "menu-principal");
+  atualizarMenu();
+  menu.addEventListener("change", atualizarMenu);
+  window.addEventListener("pageshow", () => { menu.checked = false; atualizarMenu(); });
+  fechar.addEventListener("click", fecharMenu);
+  celular.addEventListener("change", () => { menu.checked = false; atualizarMenu(); });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && menu.checked) fecharMenu();
+  });
   { const t = obterPreferencias().tema; if (window.alternarTema) window.alternarTema(t === "escuro"); }
   configurarNotificacoes();
   carregarNomeEscola();

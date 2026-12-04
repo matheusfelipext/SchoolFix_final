@@ -71,7 +71,7 @@
   border: none;
   width: 100%;
   text-align: left;
-  transition: all 0.15s ease;
+  transition: color 0.15s ease, background-color 0.15s ease;
 }
 
 .nav-item i {
@@ -266,3 +266,29 @@
 /* --- Logo do projeto (sidebar e login) --- */
 .logo-img { width: 36px; height: 36px; border-radius: 8px; object-fit: cover; }
 .login-logo .logo-img { width: 56px; height: 56px; }
+
+/* A navegação permanece acessível em páginas compridas. */
+.nav-section {
+  font-size: 11px;
+  margin: 16px 14px 3px;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.fechar-menu { display: none; }
+.header .user-meta .role { color: var(--text-on-navy-muted); }
+.header .icon-btn { min-height: 40px; }
+@media (min-width: 769px) {
+  .sidebar { height: 100dvh; position: sticky; top: 0; overflow-y: auto; }
+}
+@media (max-width: 768px) {
+  .fechar-menu {
+    display: grid; place-items: center; margin-left: auto; background: var(--bg-hover);
+    color: var(--text-primary); border: 0; border-radius: 8px; min-width: 38px; height: 38px; font-size: 19px;
+  }
+  body:has(#menu-aberto:checked) { overflow: hidden; }
+  .sidebar .nav-item { white-space: normal; min-height: 44px; }
+  .sidebar .logo-wrap { padding-inline: 0; gap: 6px; }
+  .sidebar .nav-items { padding-bottom: 60px; }
+}

@@ -12,6 +12,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const label = document.getElementById("file-label");
     if (label) label.dataset.rotuloPadrao = label.innerHTML;
     inputImg.addEventListener("change", previewImagem);
+    document.getElementById("remover-imagem").addEventListener("click", () => {
+      limparSelecaoImagem(inputImg, label, document.getElementById("img-preview"), document.getElementById("container-preview"));
+      inputImg.focus();
+    });
   }
   form.addEventListener("submit", salvarOcorrencia);
 

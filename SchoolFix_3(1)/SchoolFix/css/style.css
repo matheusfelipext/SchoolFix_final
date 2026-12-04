@@ -1,7 +1,7 @@
 /* ============================================================
    style.css — ponto de entrada do CSS do SchoolFix.
    Não tem regras: só carrega os arquivos, um por função, NA ORDEM certa
-   (variáveis primeiro, responsivo por último para poder sobrescrever).
+   (variáveis primeiro, estilos das páginas por último).
    Para mexer num visual, abra o arquivo da função correspondente.
    ============================================================ */
 @import url("variaveis.css");     /* cores, raios, sombras + paleta do modo escuro        */
@@ -16,3 +16,4 @@
 @import url("perfil.css");        /* perfil do aluno / professor                           */
 @import url("tema-escuro.css");   /* ajustes do modo escuro                                */
 @import url("responsivo.css");    /* notebook / tablet / celular / impressão               */
+@import url("inicio.css");        /* início e navegação do mural */

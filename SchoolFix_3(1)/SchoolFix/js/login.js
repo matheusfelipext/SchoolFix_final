@@ -13,6 +13,16 @@ document.addEventListener("DOMContentLoaded", () => {
   const erroEl = document.getElementById("login-erro");
   const btn = form.querySelector("button[type=submit]");
 
+  document.querySelectorAll("[data-conta]").forEach(botao => {
+    botao.addEventListener("click", () => {
+      document.getElementById("email").value = botao.dataset.conta + "@schoolfix.com";
+      document.getElementById("senha").value = "123456";
+      erroEl.style.display = "none";
+      botao.closest("details").open = false;
+      btn.focus();
+    });
+  });
+
   const mostrarErro = (msg) => { I18n.marcar(erroEl, msg); erroEl.style.display = "block"; };
 
   form.addEventListener("submit", async (e) => {

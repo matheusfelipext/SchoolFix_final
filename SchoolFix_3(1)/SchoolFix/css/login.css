@@ -21,3 +21,23 @@ body.login-page { background: var(--bg-public); display: flex; align-items: cent
 .login-erro { background: var(--danger-bg); color: var(--danger); border-radius: var(--radius); padding: 10px 12px; font-size: 13px; margin-bottom: 16px; display: none; }
 .login-hint { margin-top: 20px; font-size: 12px; color: var(--text-secondary); text-align: center; line-height: 1.7; }
 .login-hint code { background: var(--bg-hover); padding: 1px 6px; border-radius: 4px; }
+
+body.login-page {
+  background: radial-gradient(ellipse at top left, var(--navy-light-bg), transparent 65%),
+    radial-gradient(ellipse at bottom right, var(--primary-light-bg), transparent 65%), var(--bg-page);
+  min-height: 100dvh;
+  padding: 32px 16px 80px;
+}
+.login-page .login-card { max-width: 430px; border-radius: 18px; padding: clamp(20px,5vw,36px); }
+.login-card .login-title { font-size: 23px; }
+.login-card .field input { min-height: 46px; font-size: 16px; }
+.login-card .btn { min-height: 46px; }
+.demo-login { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--border); }
+.demo-login summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--primary); }
+.demo-login p { font-size: 13px; color: var(--text-secondary); }
+.perfis-demo { display: flex; gap: 8px; flex-wrap: wrap; }
+.perfis-demo button {
+  background: var(--bg-hover); border: 1px solid var(--border); border-radius: 8px;
+  color: var(--text-primary); padding: 10px; min-height: 42px; flex-grow: 1;
+}
+.perfis-demo button:hover { border-color: var(--primary); color: var(--primary); }

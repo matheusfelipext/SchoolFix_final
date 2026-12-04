@@ -32,17 +32,22 @@
 
     <input type="checkbox" id="menu-aberto" class="menu-toggle-check" aria-label="Abrir menu"  data-i18n-aria-label="Abrir menu"/>
     <div class="app">
-      <aside class="sidebar" aria-label="Barra lateral" data-i18n-aria-label="Barra lateral">
+      <aside id="menu-principal" class="sidebar" aria-label="Barra lateral" data-i18n-aria-label="Barra lateral">
         <div class="logo-wrap">
           <img src="../imagens/logo.png" class="logo-img" alt="Logo SchoolFix"  data-i18n-alt="Logo SchoolFix"/>
           <span class="brand-name" data-i18n="SchoolFix">SchoolFix</span>
+          <button class="fechar-menu" type="button" aria-label="Fechar menu" data-i18n-aria-label="Fechar menu"><i class="ti ti-x" aria-hidden="true"></i></button>
         </div>
         <nav class="nav-items" aria-label="Menu principal" data-i18n-aria-label="Menu principal">
           <a class="nav-item" href="index.html"><i class="ti ti-home" aria-hidden="true"></i><span data-i18n="Início">Início</span></a>
-          <a class="nav-item active" aria-current="page" href="nova-reclamacao.html"><i class="ti ti-plus" aria-hidden="true"></i><span data-i18n="Nova Postagem">Nova Postagem</span></a>
-          <a class="nav-item" href="minhas-reclamacoes.html"><i class="ti ti-list" aria-hidden="true"></i><span data-i18n="Postagens da Escola">Postagens da Escola</span></a>
+          <p class="nav-section" data-i18n="Postagens">Postagens</p>
+          <a class="nav-item" href="minhas-reclamacoes.html"><i class="ti ti-list" aria-hidden="true"></i><span data-i18n="Mural da escola">Mural da escola</span></a>
+          <a aria-current="page" class="nav-item active" href="nova-reclamacao.html"><i class="ti ti-plus" aria-hidden="true"></i><span data-i18n="Nova postagem">Nova postagem</span></a>
+          <p class="nav-section" data-i18n="Comunicação">Comunicação</p>
           <a class="nav-item" href="chat.html"><i class="ti ti-message-2" aria-hidden="true"></i><span data-i18n="Chat Geral">Chat Geral</span></a>
           <a class="nav-item" href="fale-direcao.html"><i class="ti ti-mail" aria-hidden="true"></i><span data-i18n="Fale com a Direção">Fale com a Direção</span></a>
+          <p class="nav-section" data-i18n="Minha conta">Minha conta</p>
+          <a class="nav-item" href="grade.html"><i class="ti ti-calendar-event" aria-hidden="true"></i><span data-i18n="Grade de aulas">Grade de aulas</span></a>
           <a class="nav-item" href="perfil.html"><i class="ti ti-user" aria-hidden="true"></i><span data-i18n="Perfil">Perfil</span></a>
           <a class="nav-item" href="configuracao.html"><i class="ti ti-settings" aria-hidden="true"></i><span data-i18n="Configurações">Configurações</span></a>
         </nav>
@@ -74,7 +79,9 @@
 
         <main class="content-area" id="conteudo">
           <div class="card formulario-ocorrencia">
-            <div class="form-header"><h1 data-i18n="Nova Postagem">Nova Postagem</h1><p data-i18n="Escolha o tipo e descreva sua reclamação ou sugestão.">Escolha o tipo e descreva sua reclamação ou sugestão.</p></div>
+            <div class="form-header"><h1 data-i18n="Nova postagem">Nova postagem</h1>
+              <p data-i18n="O texto e a imagem ficarão visíveis no mural da escola.">O texto e a imagem ficarão visíveis no mural da escola.</p>
+              <a class="link-action" href="fale-direcao.html"><i class="ti ti-lock" aria-hidden="true"></i><span data-i18n="Enviar mensagem privada">Enviar mensagem privada</span></a></div>
             <form id="form-nova-ocorrencia">
               <div class="form-group">
                 <label class="form-label" for="oc-tipo" data-i18n="Tipo de postagem">Tipo de postagem</label>
@@ -85,7 +92,7 @@
                 </select>
               </div>
               <div class="form-group"><label class="form-label" for="oc-titulo"><i class="ti ti-edit" aria-hidden="true"></i> <span data-i18n="Título">Título</span></label>
-                <input type="text" id="oc-titulo" class="form-control" placeholder="Ex.: Melhorias na biblioteca" required  data-i18n-placeholder="Ex.: Melhorias na biblioteca"/></div>
+                <input type="text" id="oc-titulo" minlength="3" class="form-control" placeholder="Ex.: Melhorias na biblioteca" required  data-i18n-placeholder="Ex.: Melhorias na biblioteca"/></div>
               <div class="form-grid-2">
                 <div class="form-group"><label class="form-label" for="categoria" data-i18n="Categoria">Categoria</label>
                   <select id="categoria" class="form-control"><option value="Infraestrutura" data-i18n="Infraestrutura">Infraestrutura</option><option value="Limpeza" data-i18n="Limpeza">Limpeza</option><option value="Convivência" data-i18n="Convivência">Convivência</option><option value="Pedagógico" data-i18n="Pedagógico">Pedagógico</option><option value="Alimentação" data-i18n="Alimentação">Alimentação</option><option value="Segurança" data-i18n="Segurança">Segurança</option><option value="TI" data-i18n="TI">TI</option><option value="Outros" data-i18n="Outros">Outros</option></select></div>
@@ -93,12 +100,12 @@
                   <select id="prioridade" class="form-control"><option value="baixa" data-i18n="Baixa">Baixa</option><option value="media" selected data-i18n="Média">Média</option><option value="alta" data-i18n="Alta">Alta</option><option value="urgente" data-i18n="Urgente">Urgente</option></select></div>
               </div>
               <div class="form-group"><label class="form-label" for="oc-descricao"><i class="ti ti-file-text" aria-hidden="true"></i> <span data-i18n="Descrição">Descrição</span></label>
-                <textarea id="oc-descricao" class="form-control" placeholder="Descreva sua reclamação ou sugestão..." required data-i18n-placeholder="Descreva sua reclamação ou sugestão..."></textarea></div>
-              <div class="form-group form-check"><label><input type="checkbox" id="oc-anonimo" /> <span data-i18n="Registrar de forma anônima">Registrar de forma anônima</span></label></div>
+                <textarea id="oc-descricao" minlength="10" aria-describedby="ajuda-descricao" class="form-control" placeholder="Descreva sua reclamação ou sugestão..." required data-i18n-placeholder="Descreva sua reclamação ou sugestão..."></textarea><small id="ajuda-descricao" class="text-muted" data-i18n="Informe o local e os detalhes em pelo menos 10 caracteres.">Informe o local e os detalhes em pelo menos 10 caracteres.</small></div>
+              <div class="form-group form-check"><label><input type="checkbox" id="oc-anonimo" /> <span data-i18n="Ocultar meu nome no mural">Ocultar meu nome no mural</span></label></div>
               <div class="form-group form-check" id="box-pedagogico"><label><input type="checkbox" id="oc-pedagogico" /> <span data-i18n="Prioridade pedagógica (acompanhamento da coordenação)">Prioridade pedagógica (acompanhamento da coordenação)</span></label></div>
-              <div class="form-group"><label class="form-label" for="oc-imagem"><i class="ti ti-paperclip" aria-hidden="true"></i> <span data-i18n="Anexo (Foto do Problema — opcional)">Anexo (Foto do Problema — opcional)</span></label>
+              <div class="form-group"><label class="form-label" for="oc-imagem"><i class="ti ti-paperclip" aria-hidden="true"></i> <span data-i18n="Imagem (opcional)">Imagem (opcional)</span></label>
                 <label class="file-upload-box" for="oc-imagem"><i class="ti ti-cloud-upload" aria-hidden="true"></i><span id="file-label"><strong data-i18n="Selecionar uma imagem">Selecionar uma imagem</strong> <span data-i18n="(máx. 2 MB)">(máx. 2 MB)</span></span><input type="file" id="oc-imagem" accept="image/*" /></label>
-                <div id="container-preview" hidden><img id="img-preview" alt="Prévia da imagem selecionada"  data-i18n-alt="Prévia da imagem selecionada"/></div></div>
+                <div id="container-preview" hidden><button id="remover-imagem" type="button" class="link-action" data-i18n="Remover imagem">Remover imagem</button><img id="img-preview" alt="Prévia da imagem selecionada"  data-i18n-alt="Prévia da imagem selecionada"/></div></div>
               <button type="submit" class="btn btn-primary botao-publicar"><i class="ti ti-send" aria-hidden="true"></i> <span data-i18n="Publicar">Publicar</span></button>
             </form>
           </div>

@@ -14,27 +14,58 @@ let filtroStatus = "";
 let filtroTipo = "";
 let pagina = 1;            // página atual
 const POR_PAGINA = 10;     // itens por página
-let chartStatus = null;
-
-const PERFIS_GESTAO = ["gestor", "coordenador", "diretor"];
-// Todos os perfis autenticados veem autor (ou Anônimo), tipo e anexo.
-const comAutor = () => true;
 const colunasTabela = () => 7;
+const campo = id => document.getElementById(id);
+const normalizarBusca = texto => texto.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
 document.addEventListener("DOMContentLoaded", async () => {
   configurarFiltros();
   configurarAcoesDetalhe();
-  document.addEventListener("temaAlterado", desenharGrafico);
-  await carregarLista();
-
-  // Veio de uma notificação / dashboard com ?id=... → abre direto
-  const id = new URLSearchParams(location.search).get("id");
-  if (id) {
-    const postagem = lista.find((item) => item.id === id);
-    if (postagem && filtroTipo) selecionarTipo(tipoPostagem(postagem));
-    abrirDetalhes(id);
+  try {
+    lista = await apiFetch("/api/chamados");
+  } catch (e) {
+    campo("tabela-reclamacoes").innerHTML = linhaVazia(7, e.message);
+    return;
   }
+  restaurarVista();
+  window.addEventListener("popstate", restaurarVista);
 });
+
+function restaurarVista() {
+  const query = new URLSearchParams(location.search);
+  for (const [id, chave] of [["escopo", "escopo"], ["filtros-status", "status"]]) {
+    const select = campo(id);
+    select.value = query.get(chave) || "";
+    if (select.selectedIndex < 0) select.selectedIndex = 0;
+  }
+  filtroStatus = campo("filtros-status").value;
+  selecionarTipo(["reclamacao", "sugestao"].includes(query.get("tipo")) ? query.get("tipo") : "");
+  campo("busca-reclamacoes").value = query.get("busca") || "";
+  pagina = Math.max(1, parseInt(query.get("pagina"), 10) || 1);
+  const id = query.get("id");
+  if (id) abrirDetalhes(id);
+  else mostrarMural();
+}
+
+function mostrarMural() {
+  const anterior = selecionadoId;
+  selecionadoId = null;
+  campo("painel-detalhes").hidden = true;
+  campo("mural").hidden = false;
+  renderizarTabela();
+  if (anterior) {
+    const origem = [...document.querySelectorAll("[data-detalhe]")].find(b => b.dataset.detalhe === anterior);
+    (origem || campo("busca-reclamacoes")).focus();
+  }
+}
+
+function voltarAoMural() {
+  if (history.state?.abertoNoMural) return history.back();
+  const url = new URL(location.href);
+  url.searchParams.delete("id");
+  history.replaceState(null, "", url);
+  mostrarMural();
+}
 
 const tipoPostagem = (item) => item.tipo ?? "reclamacao";
 const rotuloTipo = (item) => tipoPostagem(item) === "sugestao" ? t("Sugestão") : t("Reclamação");
@@ -50,25 +81,15 @@ function selecionarTipo(tipo) {
 }
 
 // ---------------------------------------------------------------------------
-async function carregarLista() {
-  const tbody = document.getElementById("tabela-reclamacoes");
-  try {
-    lista = await apiFetch("/api/chamados");
-    renderizarTabela();
-    desenharGrafico();
-  } catch (e) {
-    tbody.innerHTML = linhaVazia(colunasTabela(), e.message);
-  }
-}
-
 function renderizarTabela() {
   const tbody = document.getElementById("tabela-reclamacoes");
   const contagem = document.getElementById("contagem-reclamacoes");
-  const termo = (document.getElementById("busca-reclamacoes").value || "").toLowerCase();
+  const termo = normalizarBusca(campo("busca-reclamacoes").value).replace(/^#/, "");
+  const escopo = campo("escopo").value;
 
-  const filtradas = lista.filter((c) => {
+  const filtradas = filtrarEscopo(lista, escopo).filter((c) => {
     const okStatus = !filtroStatus || c.status === filtroStatus;
-    const texto = `${c.titulo} ${c.autor_nome || ""} ${c.protocolo} ${t(c.categoria)} ${rotuloTipo(c)}`.toLowerCase();
+    const texto = normalizarBusca(`${c.titulo} ${c.autor_nome || ""} ${c.protocolo} ${t(c.categoria)} ${rotuloTipo(c)}`);
     return okStatus && (!filtroTipo || tipoPostagem(c) === filtroTipo) && texto.includes(termo);
   });
 
@@ -78,8 +99,19 @@ function renderizarTabela() {
   const inicio = (pagina - 1) * POR_PAGINA;              // página 1 → 0, página 2 → 10, ...
   const visiveis = filtradas.slice(inicio, inicio + POR_PAGINA);
   renderizarPaginacao(totalPaginas);
+  if (!selecionadoId) {
+    const query = new URLSearchParams();
+    if (escopo) query.set("escopo", escopo);
+    if (filtroStatus) query.set("status", filtroStatus);
+    if (filtroTipo) query.set("tipo", filtroTipo);
+    if (campo("busca-reclamacoes").value) query.set("busca", campo("busca-reclamacoes").value);
+    if (pagina > 1) query.set("pagina", pagina);
+    history.replaceState(null, "", location.pathname + (query.size ? "?" + query : ""));
+    campo("limpar-filtros").disabled = !query.size;
+  }
 
-  const vazio = filtroTipo ? "Nenhuma postagem deste tipo encontrada." : "Nenhuma postagem encontrada.";
+  const vazio = termo || filtroStatus || filtroTipo ? "Sem resultados. Tente outro termo ou limpe os filtros."
+    : escopo === "minhas" ? "Você ainda não publicou no mural." : "Nenhuma postagem encontrada.";
   contagem.textContent = filtradas.length
     ? t("Exibindo {inicio}-{fim} de {total} postagens", {inicio: inicio + 1, fim: inicio + visiveis.length, total: filtradas.length})
     : "";
@@ -87,14 +119,14 @@ function renderizarTabela() {
 
   tbody.innerHTML = visiveis.map((c) => `
     <tr class="${c.id === selecionadoId ? "linha-selecionada" : ""}">
-      <td><strong>${escapeHtml(c.titulo)}</strong><br><small class="text-muted">#${c.protocolo} · ${rotuloTipo(c)}</small>${c.tem_imagem ? '<br><span class="badge-anexo"><i class="ti ti-photo" aria-hidden="true"></i> <span data-i18n="Imagem anexada">Imagem anexada</span></span>' : ""}</td>
+      <td><strong>${escapeHtml(c.titulo)}</strong><br><small class="text-muted">#${escapeHtml(c.protocolo)} · ${rotuloTipo(c)}</small>${c.tem_imagem ? '<br><span class="badge-anexo"><i class="ti ti-photo" aria-hidden="true"></i> <span data-i18n="Imagem anexada">Imagem anexada</span></span>' : ""}</td>
       <td data-rotulo="${t("Categoria")}">${escapeHtml(t(c.categoria))}</td>
       <td data-rotulo="${t("Prioridade")}">${badgePrioridade(c.prioridade)}</td>
       <td data-rotulo="${t("Autor")}">${escapeHtml(c.anonimo ? t("Anônimo") : c.autor_nome || "—")}</td>
       <td data-rotulo="${t("Status")}">${badgeStatus(c.status)}</td>
       <td data-rotulo="${t("Data")}">${formatarData(c.criado_em)}</td>
       <td style="text-align:center">
-        <button type="button" class="btn-tbl btn-tbl-edit" onclick="abrirDetalhes('${c.id}')" title="Ver detalhes" data-i18n-title="Ver detalhes">
+        <button type="button" class="btn-tbl btn-tbl-edit" data-detalhe="${escapeHtml(c.id)}" aria-label="${escapeHtml(t("Ver detalhes de {titulo}", {titulo:c.titulo}))}" title="Ver detalhes" data-i18n-title="Ver detalhes">
           <i class="ti ti-eye"></i> <span data-i18n="Ver">Ver</span>
         </button>
       </td>
@@ -117,38 +149,47 @@ function renderizarPaginacao(totalPaginas) {
 }
 
 function configurarFiltros() {
-  if (document.getElementById("filtros-tipo")) selecionarTipo("");
-  document.querySelectorAll("#filtros-tipo button").forEach((botao) => {
-    botao.addEventListener("click", () => {
-      selecionarTipo(botao.dataset.tipo);
-      selecionadoId = null;
-      document.getElementById("painel-detalhes").style.display = "none";
-      document.getElementById("painel-vazio").style.display = "flex";
-      renderizarTabela();
-    });
+  function filtrar() {
+    filtroStatus = campo("filtros-status").value;
+    pagina = 1;
+    renderizarTabela();
+  }
+  campo("busca-reclamacoes").addEventListener("input", filtrar);
+  campo("escopo").addEventListener("change", filtrar);
+  campo("filtros-status").addEventListener("change", filtrar);
+  campo("filtros-tipo").addEventListener("click", e => {
+    const botao = e.target.closest("[data-tipo]");
+    if (!botao) return;
+    selecionarTipo(botao.dataset.tipo);
+    filtrar();
   });
-  document.getElementById("busca-reclamacoes").addEventListener("input", () => { pagina = 1; renderizarTabela(); });
-  document.querySelectorAll("#filtros-status .filter-tab").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll("#filtros-status .filter-tab").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      filtroStatus = btn.dataset.status || "";
-      pagina = 1;              // mudou o filtro: volta para a primeira página
-      renderizarTabela();
-    });
+  campo("limpar-filtros").addEventListener("click", () => {
+    campo("busca-reclamacoes").value = "";
+    campo("escopo").value = "";
+    campo("filtros-status").value = "";
+    selecionarTipo("");
+    filtrar();
+    campo("busca-reclamacoes").focus();
+  });
+  campo("tabela-reclamacoes").addEventListener("click", e => {
+    const botao = e.target.closest("[data-detalhe]");
+    if (!botao) return;
+    const url = new URL(location.href);
+    url.searchParams.set("id", botao.dataset.detalhe);
+    history.pushState({ abertoNoMural: true }, "", url);
+    abrirDetalhes(botao.dataset.detalhe);
+  });
+  campo("voltar-mural").addEventListener("click", voltarAoMural);
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && selecionadoId && !campo("menu-aberto").checked &&
+        !e.target.closest("textarea, select, .sidebar, .notif-wrap, .acess-menu")) voltarAoMural();
   });
 }
 
-// ---------------------------------------------------------------------------
 async function abrirDetalhes(id) {
+  const novo = selecionadoId !== id;
   selecionadoId = id;
-  renderizarTabela();
-
-  const painel = document.getElementById("painel-detalhes");
-  const vazio = document.getElementById("painel-vazio");
-  painel.style.display = "block";
-  vazio.style.display = "none";
-
+  const painel = campo("painel-detalhes");
   try {
     const c = await apiFetch(`/api/chamados/${id}`);
     if (selecionadoId !== id) return;
@@ -177,7 +218,13 @@ async function abrirDetalhes(id) {
     }
 
     renderizarRespostas(c.respostas);
-    if (painel.hasAttribute("tabindex") && matchMedia("(max-width: 1024px)").matches) painel.focus();
+    campo("mural").hidden = true;
+    painel.hidden = false;
+    if (novo) {
+      if (campo("texto-resposta")) campo("texto-resposta").value = "";
+      painel.focus({preventScroll: true});
+      window.scrollTo(0, 0);
+    }
 
     // Todos podem consultar; somente a gestão responsável pode alterar o chamado.
     ["detalhe-status", "btn-atualizar-status", "texto-resposta", "btn-enviar-resposta"].forEach((id) => {
@@ -186,6 +233,9 @@ async function abrirDetalhes(id) {
       const rotulo = el.previousElementSibling; if (rotulo?.classList.contains("section-label")) rotulo.style.display = podeGerir ? "" : "none";
     });
   } catch (e) {
+    if (selecionadoId !== id) return;
+    history.replaceState(null, "", location.pathname);
+    mostrarMural();
     toast(e.message, "erro");
   }
 }
@@ -215,53 +265,26 @@ function configurarAcoesDetalhe() {
       const idx = lista.findIndex((c) => c.id === atualizado.id);
       if (idx >= 0) lista[idx] = atualizado;
       renderizarTabela();
-      desenharGrafico();
-      await abrirDetalhes(atualizado.id);
+      if (atualizado.id === selecionadoId) await abrirDetalhes(atualizado.id);
       toast("Status atualizado!", "sucesso");
     } catch (e) { toast(e.message, "erro"); }
   });
 
   document.getElementById("btn-enviar-resposta")?.addEventListener("click", async () => {
     if (!selecionadoId) return;
+    const id = selecionadoId;
     const ta = document.getElementById("texto-resposta");
     const texto = ta.value.trim();
     if (!texto) return toast("Escreva a resposta antes de enviar.", "erro");
+    const enviar = campo("btn-enviar-resposta");
+    enviar.disabled = true;
     try {
-      await apiFetch(`/api/chamados/${selecionadoId}/respostas`, { method: "POST", body: { texto } });
+      await apiFetch(`/api/chamados/${id}/respostas`, { method: "POST", body: { texto } });
+      if (id !== selecionadoId) return;
       ta.value = "";
       toast("Resposta enviada!", "sucesso");
-      abrirDetalhes(selecionadoId);   // recarrega o histórico
+      await abrirDetalhes(id);
     } catch (e) { toast(e.message, "erro"); }
+    finally { enviar.disabled = false; }
   });
 }
-
-// ---------------------------------------------------------------------------
-function desenharGrafico() {
-  const canvas = document.getElementById("graficoStatus");
-  if (!canvas || typeof Chart === "undefined") return;
-  const cont = (s) => lista.filter((c) => c.status === s).length;
-  const css = getComputedStyle(document.documentElement);
-  const cor = (v) => css.getPropertyValue(v).trim();
-
-  if (chartStatus) chartStatus.destroy();
-  chartStatus = new Chart(canvas, {
-    type: "doughnut",
-    data: {
-      labels: ["Pendente", "Em Análise", "Resolvido"].map(k => t(k)),
-      datasets: [{
-        data: [cont("pendente"), cont("em_analise"), cont("resolvido")],
-        backgroundColor: [cor("--danger"), cor("--warning"), cor("--success")],
-        borderColor: cor("--bg-card"),
-        borderWidth: 2,
-      }],
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      cutout: "65%",
-      plugins: { legend: { position: "bottom", labels: { color: cor("--text-secondary"), font: { family: "Inter" } } } },
-    },
-  });
-}
-
-window.abrirDetalhes = abrirDetalhes;

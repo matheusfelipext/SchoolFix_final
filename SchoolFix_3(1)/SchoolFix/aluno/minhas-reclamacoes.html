@@ -32,17 +32,22 @@
 
     <input type="checkbox" id="menu-aberto" class="menu-toggle-check" aria-label="Abrir menu"  data-i18n-aria-label="Abrir menu"/>
     <div class="app">
-      <aside class="sidebar" aria-label="Barra lateral" data-i18n-aria-label="Barra lateral">
+      <aside id="menu-principal" class="sidebar" aria-label="Barra lateral" data-i18n-aria-label="Barra lateral">
         <div class="logo-wrap">
           <img src="../imagens/logo.png" class="logo-img" alt="Logo SchoolFix"  data-i18n-alt="Logo SchoolFix"/>
           <span class="brand-name" data-i18n="SchoolFix">SchoolFix</span>
+          <button class="fechar-menu" type="button" aria-label="Fechar menu" data-i18n-aria-label="Fechar menu"><i class="ti ti-x" aria-hidden="true"></i></button>
         </div>
         <nav class="nav-items" aria-label="Menu principal" data-i18n-aria-label="Menu principal">
           <a class="nav-item" href="index.html"><i class="ti ti-home" aria-hidden="true"></i><span data-i18n="Início">Início</span></a>
-          <a class="nav-item" href="nova-reclamacao.html"><i class="ti ti-plus" aria-hidden="true"></i><span data-i18n="Nova Postagem">Nova Postagem</span></a>
-          <a class="nav-item active" aria-current="page" href="minhas-reclamacoes.html"><i class="ti ti-list" aria-hidden="true"></i><span data-i18n="Postagens da Escola">Postagens da Escola</span></a>
+          <p class="nav-section" data-i18n="Postagens">Postagens</p>
+          <a aria-current="page" class="nav-item active" href="minhas-reclamacoes.html"><i class="ti ti-list" aria-hidden="true"></i><span data-i18n="Mural da escola">Mural da escola</span></a>
+          <a class="nav-item" href="nova-reclamacao.html"><i class="ti ti-plus" aria-hidden="true"></i><span data-i18n="Nova postagem">Nova postagem</span></a>
+          <p class="nav-section" data-i18n="Comunicação">Comunicação</p>
           <a class="nav-item" href="chat.html"><i class="ti ti-message-2" aria-hidden="true"></i><span data-i18n="Chat Geral">Chat Geral</span></a>
           <a class="nav-item" href="fale-direcao.html"><i class="ti ti-mail" aria-hidden="true"></i><span data-i18n="Fale com a Direção">Fale com a Direção</span></a>
+          <p class="nav-section" data-i18n="Minha conta">Minha conta</p>
+          <a class="nav-item" href="grade.html"><i class="ti ti-calendar-event" aria-hidden="true"></i><span data-i18n="Grade de horários">Grade de horários</span></a>
           <a class="nav-item" href="perfil.html"><i class="ti ti-user" aria-hidden="true"></i><span data-i18n="Perfil">Perfil</span></a>
           <a class="nav-item" href="configuracao.html"><i class="ti ti-settings" aria-hidden="true"></i><span data-i18n="Configurações">Configurações</span></a>
         </nav>
@@ -73,25 +78,22 @@
         </header>
 
         <main class="content-area" id="conteudo">
-          <section class="view active" id="view-reclamacoes">
-            <div class="page-title-row">
-              <h1 class="page-title" data-i18n="Postagens da Escola">Postagens da Escola</h1>
-              <a class="btn btn-primary" href="nova-reclamacao.html"><i class="ti ti-plus" aria-hidden="true"></i> <span data-i18n="Nova Postagem">Nova Postagem</span></a>
+          <section id="mural" aria-label="Postagens da Escola" data-i18n-aria-label="Postagens da Escola">
+            <div class="inicio-topo"><h1 class="page-title" data-i18n="Mural da escola">Mural da escola</h1>
+              <a class="btn btn-primary" href="nova-reclamacao.html"><i class="ti ti-plus" aria-hidden="true"></i><span data-i18n="Nova postagem">Nova postagem</span></a></div>
+            <div class="card mural-filtros">
+              <div class="filtros-linha">
+                <label class="filtro-campo" for="busca-reclamacoes"><span data-i18n="Buscar postagens">Buscar postagens</span>
+                  <input type="search" id="busca-reclamacoes" data-i18n-placeholder="Título, categoria ou protocolo" placeholder="Título, categoria ou protocolo" /></label>
+                <label class="filtro-campo" for="escopo"><span data-i18n="Exibir">Exibir</span><select id="escopo"><option value="" data-i18n="Toda a escola">Toda a escola</option><option value="minhas" data-i18n="Minhas postagens">Minhas postagens</option></select></label><label class="filtro-campo" for="filtros-status"><span data-i18n="Status">Status</span><select id="filtros-status"><option value="" data-i18n="Todos">Todos</option><option value="pendente" data-i18n="Pendente">Pendente</option><option value="em_analise" data-i18n="Em Análise">Em Análise</option><option value="resolvido" data-i18n="Resolvido">Resolvido</option></select></label>
+              </div>
+              <div class="tipos-linha">
+                <div id="filtros-tipo" class="filter-tabs" role="group" aria-label="Tipo de postagem" data-i18n-aria-label="Tipo de postagem"><button class="filter-tab" type="button" data-tipo="" aria-pressed="false" data-i18n="Todas">Todas</button><button class="filter-tab" type="button" data-tipo="reclamacao" aria-pressed="false" data-i18n="Reclamações">Reclamações</button><button class="filter-tab" type="button" data-tipo="sugestao" aria-pressed="false" data-i18n="Sugestões">Sugestões</button></div>
+                <button type="button" id="limpar-filtros" class="link-action" data-i18n="Limpar filtros">Limpar filtros</button>
+              </div>
             </div>
-            <div class="two-col">
-              <div>
-                <div class="search-bar"><i class="ti ti-search" aria-hidden="true"></i><input id="busca-reclamacoes" placeholder="Buscar por título, categoria ou protocolo..." aria-label="Buscar postagens"  data-i18n-placeholder="Buscar por título, categoria ou protocolo..." data-i18n-aria-label="Buscar postagens"/></div>
-                <div class="filter-tabs filtros-postagens" id="filtros-tipo" role="group" aria-label="Tipo de postagem" data-i18n-aria-label="Tipo de postagem">
-                  <button type="button" class="filter-tab active" data-tipo="" aria-pressed="true" data-i18n="Todas">Todas</button>
-                  <button type="button" class="filter-tab" data-tipo="reclamacao" aria-pressed="false" data-i18n="Reclamações">Reclamações</button>
-                  <button type="button" class="filter-tab" data-tipo="sugestao" aria-pressed="false" data-i18n="Sugestões">Sugestões</button>
-                </div>
-                <div class="filter-tabs" id="filtros-status">
-                  <button type="button" class="filter-tab active" data-status="" data-i18n="Todos">Todos</button><button type="button" class="filter-tab" data-status="pendente" data-i18n="Pendente">Pendente</button>
-                  <button type="button" class="filter-tab" data-status="em_analise" data-i18n="Em Análise">Em Análise</button><button type="button" class="filter-tab" data-status="resolvido" data-i18n="Resolvido">Resolvido</button>
-                </div>
-                <div class="card" style="margin-top: 16px; padding: 16px">
-                  <div class="tabela-scroll" tabindex="0" role="region" aria-label="Tabela de postagens" data-i18n-aria-label="Tabela de postagens">
+            <div class="card mural-lista">
+              <div class="tabela-scroll" tabindex="0" role="region" aria-label="Tabela de postagens" data-i18n-aria-label="Tabela de postagens">
                     <table>
                       <caption class="visualmente-oculto" data-i18n="Reclamações e sugestões publicadas na escola">Reclamações e sugestões publicadas na escola</caption>
                       <thead><tr><th scope="col" data-i18n="Título">Título</th><th scope="col" data-i18n="Categoria">Categoria</th><th scope="col" data-i18n="Prioridade">Prioridade</th><th scope="col" data-i18n="Autor">Autor</th><th scope="col" data-i18n="Status">Status</th><th scope="col" data-i18n="Data">Data</th><th scope="col"><span class="visualmente-oculto" data-i18n="Ações">Ações</span></th></tr></thead>
@@ -100,13 +102,13 @@
                   </div>
                   <div class="paginacao-linha"><span id="contagem-reclamacoes" aria-live="polite"></span><nav class="paginacao" id="paginacao-reclamacoes" aria-label="Paginação" data-i18n-aria-label="Paginação"></nav></div>
                 </div>
-              </div>
-
-              <aside class="card details-panel" id="painel-detalhes" tabindex="-1" aria-label="Detalhes da postagem" style="display:none" data-i18n-aria-label="Detalhes da postagem">
-                <div style="display:flex;justify-content:space-between;align-items:center">
+          </section>
+          <section class="card details-panel" id="painel-detalhes" tabindex="-1" hidden>
+            <button type="button" id="voltar-mural" class="link-action"><i class="ti ti-arrow-left" aria-hidden="true"></i><span data-i18n="Voltar ao mural">Voltar ao mural</span></button>
+            <div style="display:flex;justify-content:space-between;align-items:center">
                   <span class="protocolo" id="detalhe-protocolo"></span><span id="detalhe-badge-prioridade"></span>
                 </div>
-                <p class="titulo" id="detalhe-titulo"></p>
+                <h1 class="titulo" id="detalhe-titulo"></h1>
                 <p class="meta" id="detalhe-meta"></p>
                 <hr class="divider" />
                 <p class="section-label" data-i18n="Descrição">Descrição</p>
@@ -116,11 +118,6 @@
                 <p id="detalhe-badge-status"></p>
                 <p class="section-label" data-i18n="Histórico de Respostas">Histórico de Respostas</p>
                 <div id="lista-respostas"></div>
-              </aside>
-              <div class="card" id="painel-vazio" style="display:flex;align-items:center;justify-content:center;color:var(--text-secondary)" data-i18n="Clique em “Ver” para abrir os detalhes de uma postagem">
-                Clique em “Ver” para abrir os detalhes de uma postagem
-              </div>
-            </div>
           </section>
         </main>
         <footer class="footer" role="contentinfo" data-i18n="© 2026 SchoolFix — Sistema de Gestão Escolar. Todos os direitos reservados.">

@@ -73,6 +73,8 @@ test("a suggestion with an image appears to every profile in the shared browser 
     assert.ok(visivel, "postagem deve estar visível para " + token);
     assert.equal(visivel.tipo, "sugestao");
     assert.equal(visivel.tem_imagem, true);
+    assert.equal(visivel.meu, token === "demo-u-aluno");
+    assert.equal(visivel.autor_id, null);
     assert.equal(visivel.autor_nome, "Anônimo");
     const detalhe = await browser.window.apiFetch("/api/chamados/" + criada.id);
     assert.equal(detalhe.imagem, imagem, "imagem deve estar visível para " + token);

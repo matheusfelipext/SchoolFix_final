@@ -116,8 +116,8 @@
   const ROTULO_STATUS = { pendente: "Pendente", em_analise: "Em Análise", resolvido: "Resolvido" };
 
   const usuarioParaApi = (u) => { const { senha, ...resto } = u; return resto; };
-  const chamadoParaApi = (c, completo = false) => {
-    const d = { ...c, tipo: c.tipo ?? "reclamacao", protocolo: c.id.slice(-8).toUpperCase().padStart(8, "0"), area: c.area_nome, tem_imagem: !!c.imagem,
+  const chamadoParaApi = (c, usuario, completo = false) => {
+    const d = { ...c, meu: c.autor_id === usuario.id, tipo: c.tipo ?? "reclamacao", protocolo: c.id.slice(-8).toUpperCase().padStart(8, "0"), area: c.area_nome, tem_imagem: !!c.imagem,
                 total_respostas: (c.respostas || []).length };
     if (c.anonimo) { d.autor_id = null; d.autor_nome = "Anônimo"; d.autor_perfil = null; }
     if (!completo) { delete d.imagem; delete d.respostas; }
@@ -196,14 +196,14 @@
           if (area.gestor_id) notificar(area.gestor_id, "novo_chamado", `Novo chamado (${prio}) em ${area.nome}: ${titulo}`, c.id);
           if (prio === "urgente") db.usuarios.filter((x) => ["diretor", "coordenador"].includes(x.perfil) && x.id !== area.gestor_id)
             .forEach((x) => notificar(x.id, "novo_chamado_urgente", `URGENTE em ${area.nome}: ${titulo}`, c.id));
-          salvar(); return chamadoParaApi(c);
+          salvar(); return chamadoParaApi(c, u);
         }
         let lista = visiveis(u);
         if (q.status) lista = lista.filter((c) => c.status === q.status);
         if (q.categoria) lista = lista.filter((c) => c.categoria === q.categoria);
         if (q.busca) { const b = q.busca.toLowerCase(); lista = lista.filter((c) => c.titulo.toLowerCase().includes(b) || c.descricao.toLowerCase().includes(b)); }
         if (q.limite) lista = lista.slice(0, Number(q.limite));
-        return lista.map((c) => chamadoParaApi(c));
+        return lista.map((c) => chamadoParaApi(c, u));
       }
       if (partes[1] === "estatisticas") {
         const lista = visiveis(u), cont = (f) => lista.filter(f).length, cats = {};
@@ -220,7 +220,7 @@
       if (!c) erro("Chamado não encontrado.", 404);
       if (!partes[2]) {
         if (metodo === "DELETE") { exigirDiretor(); db.chamados = db.chamados.filter((x) => x.id !== c.id); salvar(); return null; }
-        return chamadoParaApi(c, true);
+        return chamadoParaApi(c, u, true);
       }
       if (partes[2] === "status") {
         if (!PERFIS_GESTAO.includes(u.perfil)) erro("Sem permissão para atualizar status.", 403);
@@ -228,7 +228,7 @@
         const s = (body.status || "").toLowerCase().replace(/em an[aá]lise/, "em_analise");
         if (!ROTULO_STATUS[s]) erro("status inválido.");
         if (s !== c.status) { c.status = s; c.atualizado_em = agora(); notificar(c.autor_id, "status_atualizado", `Seu chamado "${c.titulo}" mudou para: ${ROTULO_STATUS[s]}`, c.id); salvar(); }
-        return chamadoParaApi(c);
+        return chamadoParaApi(c, u);
       }
       if (partes[2] === "respostas") {
         if (!PERFIS_GESTAO.includes(u.perfil) || !podeGerenciar(c, u)) erro("Apenas a gestão responsável pode responder este chamado.", 403);

@@ -32,18 +32,23 @@
 
     <input type="checkbox" id="menu-aberto" class="menu-toggle-check" aria-label="Abrir menu"  data-i18n-aria-label="Abrir menu"/>
     <div class="app">
-      <aside class="sidebar" aria-label="Barra lateral" data-i18n-aria-label="Barra lateral">
+      <aside id="menu-principal" class="sidebar" aria-label="Barra lateral" data-i18n-aria-label="Barra lateral">
         <div class="logo-wrap">
           <img src="../imagens/logo.png" class="logo-img" alt="Logo SchoolFix"  data-i18n-alt="Logo SchoolFix"/>
           <span class="brand-name" data-i18n="SchoolFix">SchoolFix</span>
+          <button class="fechar-menu" type="button" aria-label="Fechar menu" data-i18n-aria-label="Fechar menu"><i class="ti ti-x" aria-hidden="true"></i></button>
         </div>
         <nav class="nav-items" aria-label="Menu principal" data-i18n-aria-label="Menu principal">
           <a class="nav-item" href="index.html"><i class="ti ti-home" aria-hidden="true"></i><span data-i18n="Início">Início</span></a>
-          <a class="nav-item" href="reclamacoes.html"><i class="ti ti-list" aria-hidden="true"></i><span data-i18n="Postagens da Escola">Postagens da Escola</span></a>
-          <a class="nav-item" href="nova-ocorrencia.html"><i class="ti ti-plus" aria-hidden="true"></i><span data-i18n="Enviar Ocorrência">Enviar Ocorrência</span></a>
+          <p class="nav-section" data-i18n="Postagens">Postagens</p>
+          <a class="nav-item" href="reclamacoes.html"><i class="ti ti-list" aria-hidden="true"></i><span data-i18n="Mural da escola">Mural da escola</span></a>
+          <a class="nav-item" href="nova-ocorrencia.html"><i class="ti ti-plus" aria-hidden="true"></i><span data-i18n="Nova postagem">Nova postagem</span></a>
+          <p class="nav-section" data-i18n="Comunicação">Comunicação</p>
           <a class="nav-item" href="chat.html"><i class="ti ti-message-2" aria-hidden="true"></i><span data-i18n="Chat Geral">Chat Geral</span></a>
-          <a class="nav-item" href="mensagens.html"><i class="ti ti-mail" aria-hidden="true"></i><span data-i18n="Mensagens Diretas">Mensagens Diretas</span></a>
+          <a aria-current="page" class="nav-item active" href="mensagens.html"><i class="ti ti-mail" aria-hidden="true"></i><span data-i18n="Mensagens Diretas">Mensagens Diretas</span></a>
+          <p class="nav-section" data-i18n="Gestão">Gestão</p>
           <a class="nav-item" href="relatorios.html"><i class="ti ti-chart-bar" aria-hidden="true"></i><span data-i18n="Relatórios">Relatórios</span></a>
+          <p class="nav-section" data-i18n="Minha conta">Minha conta</p>
           <a class="nav-item" href="configuracoes.html"><i class="ti ti-settings" aria-hidden="true"></i><span data-i18n="Configurações">Configurações</span></a>
         </nav>
       </aside>

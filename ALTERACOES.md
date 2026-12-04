@@ -1,3 +1,27 @@
+# SchoolFix · Revisão de navegação de 4 de dezembro de 2026
+
+Esta é a cópia de demonstração da branch `codex/schoolfix-front-preview-20261201`. Os caminhos a seguir ficam em `SchoolFix_3(1)/SchoolFix/`.
+
+| Arquivos | O que mudou |
+|---|---|
+| `index.html`, `js/login.js`, `css/login.css` | Cinco contas de exemplo em uma seção recolhível. A escolha preenche os campos e a pessoa confirma em Entrar. |
+| 33 páginas internas em `aluno/`, `professor/`, `gestor/` e `diretor/`, `css/layout.css`, `js/app.js` | Menu agrupado por tarefa, página atual marcada, acesso à grade para aluno e professor, botão de fechar e tecla Esc no menu móvel. O menu mantém as permissões de cada perfil. |
+| `index.html` dos quatro portais e `js/inicio.js` | Aluno e professor acompanham as próprias postagens. A primeira tela do gestor resume a área dele. Direção e coordenação acompanham a escola. Os cartões abrem os mesmos recortes no mural e a fila de gestão prioriza urgências. |
+| `js/dados.js` e `tests/api-mode.test.js` | Identificação das próprias postagens antes de ocultar o nome. O teste confere a foto, a autoria e a ocultação do identificador no retorno da demonstração. |
+| `minhas-reclamacoes.html` e `reclamacoes.html` nos respectivos portais, `js/reclamacoes.js` | Mural com busca sem acentos, filtros combinados, histórico e retorno aos resultados. Detalhes em tela própria, com resposta oficial e status conforme as permissões. |
+| `nova-reclamacao.html` e `nova-ocorrencia.html` nos respectivos portais, `js/nova-ocorrencia.js` | Indicação do público da postagem, acesso a conversa privada, orientação de preenchimento e remoção da imagem antes do envio. |
+| `configuracao.html` e `configuracoes.html` nos respectivos portais | Atalhos de idioma e tema, notificações, senha e seções adicionais de gestão. |
+| `css/style.css` e `css/inicio.css` | Importação e regras compartilhadas para início, mural, filtros, atalhos, formulário e telas estreitas. |
+| `js/i18n.js` | Rótulos e instruções em português e inglês para os novos fluxos. |
+
+## Como demonstrar
+
+Entre como aluno e abra Nova postagem. Publique uma sugestão com foto. Na mesma janela, abra outra aba com o endereço inicial da mesma versão e entre como gestor de Infraestrutura. Escolha uma ocorrência dessa área para responder e atualizar o status. Recarregue a postagem na aba do aluno para ver a resposta.
+
+Os dados de exemplo ficam no navegador e no endereço em uso. Dispositivos distintos não compartilham essa base. Ocultar o nome é um recurso de exibição do mural. Use dados fictícios nos testes.
+
+## Histórico das revisões anteriores
+
 # Revisão do SchoolFix · 2 de dezembro de 2026
 
 A revisão parte do commit `7797fe8` da branch `codex/schoolfix-front-preview-20261201`. Em **Configurações → Idioma**, escolha português ou inglês. O navegador guarda a escolha para as próximas páginas. As publicações, os nomes das pessoas e as respostas oficiais conservam o texto digitado.

@@ -32,39 +32,25 @@
 
     <input type="checkbox" id="menu-aberto" class="menu-toggle-check" aria-label="Abrir menu"  data-i18n-aria-label="Abrir menu"/>
     <div class="app">
-      <aside class="sidebar" aria-label="Barra lateral" data-i18n-aria-label="Barra lateral">
+      <aside id="menu-principal" class="sidebar" aria-label="Barra lateral" data-i18n-aria-label="Barra lateral">
         <div class="logo-wrap">
           <img src="../imagens/logo.png" class="logo-img" alt="Logo SchoolFix"  data-i18n-alt="Logo SchoolFix"/>
           <span class="brand-name" data-i18n="SchoolFix">SchoolFix</span>
+          <button class="fechar-menu" type="button" aria-label="Fechar menu" data-i18n-aria-label="Fechar menu"><i class="ti ti-x" aria-hidden="true"></i></button>
         </div>
         <nav class="nav-items" aria-label="Menu principal" data-i18n-aria-label="Menu principal">
-          <a class="nav-item active" aria-current="page" href="index.html"
-            ><i class="ti ti-home" aria-hidden="true"></i><span data-i18n="Início">Início</span></a
-          >
-          <a class="nav-item" href="reclamacoes.html"
-            ><i class="ti ti-list" aria-hidden="true"></i><span data-i18n="Postagens da Escola">Postagens da Escola</span></a
-          >
-          <a
-            href="nova-ocorrencia.html"
-            class="nav-item btn-nova-ocorrencia-sidebar"
-          >
-            <i class="ti ti-plus" aria-hidden="true"></i><span data-i18n="Enviar Ocorrência">Enviar Ocorrência</span>
-          </a>
-          <a class="nav-item" href="chat.html"
-            ><i class="ti ti-message-2" aria-hidden="true"></i><span data-i18n="Chat Geral">Chat Geral</span></a
-          >
-          <a class="nav-item" href="mensagens.html"
-            ><i class="ti ti-mail" aria-hidden="true"></i><span data-i18n="Mensagens Diretas">Mensagens Diretas</span></a
-          >
-          <a class="nav-item" href="relatorios.html"
-            ><i class="ti ti-chart-bar" aria-hidden="true"></i><span data-i18n="Relatórios">Relatórios</span></a
-          >
-          <a class="nav-item" href="usuarios.html"
-            ><i class="ti ti-user" aria-hidden="true"></i><span data-i18n="Usuários">Usuários</span></a
-          >
-          <a class="nav-item" href="configuracoes.html"
-            ><i class="ti ti-settings" aria-hidden="true"></i><span data-i18n="Configurações">Configurações</span></a
-          >
+          <a class="nav-item" href="index.html"><i class="ti ti-home" aria-hidden="true"></i><span data-i18n="Início">Início</span></a>
+          <p class="nav-section" data-i18n="Postagens">Postagens</p>
+          <a class="nav-item" href="reclamacoes.html"><i class="ti ti-list" aria-hidden="true"></i><span data-i18n="Mural da escola">Mural da escola</span></a>
+          <a class="nav-item" href="nova-ocorrencia.html"><i class="ti ti-plus" aria-hidden="true"></i><span data-i18n="Nova postagem">Nova postagem</span></a>
+          <p class="nav-section" data-i18n="Comunicação">Comunicação</p>
+          <a class="nav-item" href="chat.html"><i class="ti ti-message-2" aria-hidden="true"></i><span data-i18n="Chat Geral">Chat Geral</span></a>
+          <a class="nav-item" href="mensagens.html"><i class="ti ti-mail" aria-hidden="true"></i><span data-i18n="Mensagens Diretas">Mensagens Diretas</span></a>
+          <p class="nav-section" data-i18n="Gestão">Gestão</p>
+          <a class="nav-item" href="relatorios.html"><i class="ti ti-chart-bar" aria-hidden="true"></i><span data-i18n="Relatórios">Relatórios</span></a>
+          <a class="nav-item" href="usuarios.html"><i class="ti ti-users" aria-hidden="true"></i><span data-i18n="Usuários">Usuários</span></a>
+          <p class="nav-section" data-i18n="Minha conta">Minha conta</p>
+          <a aria-current="page" class="nav-item active" href="configuracoes.html"><i class="ti ti-settings" aria-hidden="true"></i><span data-i18n="Configurações">Configurações</span></a>
         </nav>
       </aside>
 
@@ -95,10 +81,17 @@
         <main class="content-area" id="conteudo">
           <section class="view active" id="view-configuracoes">
             <h1 class="settings-title" data-i18n="Configurações">Configurações</h1>
-            <p class="settings-sub" data-i18n="Gerencie as informações da instituição e suas preferências de conta.">Gerencie as informações da instituição e suas preferências de conta.</p>
+            <p class="settings-sub" data-i18n="Consulte os dados da escola e ajuste sua conta.">Consulte os dados da escola e ajuste sua conta.</p>
+            <nav class="atalhos-config" aria-label="Configurações" data-i18n-aria-label="Configurações">
+              <a href="#ajustar-preferencias" data-i18n="Idioma e tema">Idioma e tema</a>
+              <a href="#ajustar-notificacoes" data-i18n="Notificações">Notificações</a>
+              <a href="#ajustar-senha" data-i18n="Senha">Senha</a>
+              <a href="#secao-meu-perfil" data-i18n="Meu Perfil">Meu Perfil</a>
+              <a href="#ajustar-instituicao" data-i18n="Dados da Instituição">Dados da Instituição</a>
+            </nav>
             <div class="settings-cols">
               <div>
-                <div class="card settings-section">
+                <div class="card settings-section" tabindex="-1" id="ajustar-instituicao">
                   <div class="settings-section-header"><div class="icon-box"><i class="ti ti-school" aria-hidden="true"></i></div><h3 data-i18n="Dados da Instituição">Dados da Instituição</h3></div>
                   <hr class="divider" style="margin: 0 0 16px" />
                   <div class="field"><label for="inst-nome" data-i18n="Nome da Escola">Nome da Escola</label><input id="inst-nome" /></div>
@@ -107,7 +100,7 @@
                   <div class="field"><label for="inst-email" data-i18n="E-mail">E-mail</label><input id="inst-email" type="email" /></div>
                   <button class="btn btn-primary" id="btn-salvar-instituicao" style="width: 100%" data-i18n="Salvar dados da instituição">Salvar dados da instituição</button>
                 </div>
-                <div class="card settings-section" id="secao-meu-perfil">
+                <div class="card settings-section" tabindex="-1" id="secao-meu-perfil">
                   <div class="settings-section-header"><div class="icon-box"><i class="ti ti-user" aria-hidden="true"></i></div><h3 data-i18n="Meu Perfil">Meu Perfil</h3></div>
                   <hr class="divider" style="margin: 0 0 16px" />
                   <div class="field"><label for="perfil-nome" data-i18n="Nome">Nome</label><input id="perfil-nome" /></div>
@@ -115,7 +108,7 @@
                   <div class="field"><label for="perfil-cargo" data-i18n="Cargo">Cargo</label><input id="perfil-cargo" disabled /></div>
                   <button class="btn btn-primary" id="btn-salvar-perfil" style="width: 100%" data-i18n="Salvar alterações">Salvar alterações</button>
                 </div>
-                <div class="card settings-section">
+                <div class="card settings-section" tabindex="-1" id="ajustar-preferencias">
                   <div class="settings-section-header"><div class="icon-box"><i class="ti ti-adjustments" aria-hidden="true"></i></div><h3 data-i18n="Preferências e Tema">Preferências e Tema</h3></div>
                   <hr class="divider" style="margin: 0 0 16px" />
                   <div class="field"><label for="pref-idioma" data-i18n="Idioma">Idioma</label>
@@ -131,7 +124,7 @@
                 </div>
               </div>
               <div>
-                <div class="card settings-section">
+                <div class="card settings-section" tabindex="-1" id="ajustar-notificacoes">
                   <div class="settings-section-header"><div class="icon-box"><i class="ti ti-bell" aria-hidden="true"></i></div><h3 data-i18n="Notificações">Notificações</h3></div>
                   <hr class="divider" style="margin: 0 0 4px" />
                   <div class="toggle-row" data-somente-gestao>
@@ -151,7 +144,7 @@
                     <label class="switch-label"><input type="checkbox" data-notif="mensagens_diretas" /><span class="switch-slider"></span></label>
                   </div>
                 </div>
-                <div class="card settings-section">
+                <div class="card settings-section" tabindex="-1" id="ajustar-senha">
                   <div class="settings-section-header"><div class="icon-box"><i class="ti ti-shield-lock" aria-hidden="true"></i></div><h3 data-i18n="Segurança — Alterar Senha">Segurança — Alterar Senha</h3></div>
                   <hr class="divider" style="margin: 0 0 16px" />
                   <form id="form-senha">
