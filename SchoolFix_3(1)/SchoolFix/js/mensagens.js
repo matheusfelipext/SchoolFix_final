@@ -12,7 +12,14 @@ let timerMsgs = null;
 let timerConversas = null;
 
 document.addEventListener("DOMContentLoaded", () => {
-  carregarConversas();
+  carregarConversas().then(() => {
+    const id = new URLSearchParams(location.search).get("conversa");
+    if (id) Array.from(document.querySelectorAll(".conv-item")).find(b => b.dataset.id === id)?.click();
+  });
+  document.getElementById("voltar-conversas").onclick = () => {
+    document.getElementById("view-mensagens").classList.remove("sf-open");
+    document.querySelector(".conv-item.active")?.focus();
+  };
   configurarNovaConversa();
   configurarEnvio();
   timerConversas = setInterval(carregarConversas, 10000);
@@ -22,15 +29,15 @@ async function carregarConversas() {
   const box = document.getElementById("lista-conversas");
   try {
     const conversas = await apiFetch("/api/conversas");
-    if (!conversas.length) { box.innerHTML = '<div class="notif-vazio" data-i18n="Nenhuma conversa. Clique em + para iniciar.">Nenhuma conversa. Clique em + para iniciar.</div>'; return; }
+    if (!conversas.length) { box.innerHTML = '<div class="notif-vazio" data-i18n="Nenhuma conversa. Use Nova conversa para escrever.">Nenhuma conversa. Use Nova conversa para escrever.</div>'; return; }
     box.innerHTML = conversas.map((c) => `
-      <div class="conv-item ${c.id === conversaAtivaId ? "active" : ""}" data-id="${c.id}" data-nome="${escapeHtml(c.outro_nome)}" data-perfil="${c.outro_perfil}">
+      <button type="button" class="conv-item ${c.id === conversaAtivaId ? "active" : ""}" data-id="${c.id}" data-nome="${escapeHtml(c.outro_nome)}" data-perfil="${c.outro_perfil}">
         <div class="conv-topo">
           <strong>${escapeHtml(c.outro_nome)}</strong>
           ${c.nao_lidas ? `<span class="conv-badge">${c.nao_lidas}</span>` : ""}
         </div>
         <p>${escapeHtml(c.ultima_mensagem || t("Conversa iniciada"))}</p>
-      </div>`).join("");
+      </button>`).join("");
     box.querySelectorAll(".conv-item").forEach((el) =>
       el.addEventListener("click", () => abrirConversa(el.dataset.id, el.dataset.nome, el.dataset.perfil)));
   } catch (e) {
@@ -39,6 +46,9 @@ async function carregarConversas() {
 }
 
 function abrirConversa(id, nome, perfil) {
+  const view = document.getElementById("view-mensagens");
+  view.classList.add("sf-open");
+  if (conversaAtivaId !== id) document.getElementById("conversa-input").value = "";
   conversaAtivaId = id;
   ultimaEm = null;
   document.querySelectorAll(".conv-item").forEach((el) => {
@@ -51,6 +61,7 @@ function abrirConversa(id, nome, perfil) {
   document.getElementById("conversa-enviar").disabled = false;
   document.getElementById("conversa-mensagens").innerHTML = '<p class="td-vazio">Carregando...</p>';
 
+  if (matchMedia("(max-width: 768px)").matches) document.getElementById("voltar-conversas").focus();
   clearInterval(timerMsgs);
   buscarMensagens(true);
   timerMsgs = setInterval(() => buscarMensagens(false), 4000);
@@ -108,6 +119,7 @@ function configurarNovaConversa() {
   btnNova.addEventListener("click", async () => {
     const abrir = painel.style.display === "none";
     painel.style.display = abrir ? "block" : "none";
+    btnNova.setAttribute("aria-expanded", String(abrir));
     if (!abrir) return;
     select.innerHTML = '<option data-i18n="Carregando...">Carregando...</option>';
     try {
@@ -123,6 +135,7 @@ function configurarNovaConversa() {
     try {
       const conv = await apiFetch("/api/conversas", { method: "POST", body: { destinatario_id } });
       painel.style.display = "none";
+      btnNova.setAttribute("aria-expanded","false");
       await carregarConversas();
       abrirConversa(conv.id, conv.outro_nome, conv.outro_perfil);
     } catch (e) { toast(e.message, "erro"); }

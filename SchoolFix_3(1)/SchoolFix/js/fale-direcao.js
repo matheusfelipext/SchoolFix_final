@@ -1,13 +1,4 @@
-/* fale-direcao.js — "Fale com a Direção" (aluno e professor).
-
-   É uma conversa 1:1 fixa com o diretor, sem escolher contato:
-   GET  /api/usuarios/contatos                  acha o diretor
-   POST /api/conversas {destinatario_id}        abre (ou reaproveita) a conversa
-   GET  /api/conversas/<id>/mensagens?depois=   só o que é novo (marca como lidas)
-   POST /api/conversas/<id>/mensagens
-
-   Sem WebSocket: a cada 4 s pedimos só as mensagens novas (mesmo esquema do chat.js). */
-
+/* Conversas do aluno e do professor. A direção é o contato inicial. */
 let conversaId = null;
 let ultimaEm = null;
 let timer = null;
@@ -16,42 +7,43 @@ document.addEventListener("DOMContentLoaded", iniciar);
 
 async function iniciar() {
   configurarEnvio();
-  const lista = document.getElementById("fd-contatos");
+  const seletor = document.getElementById("fd-conversa");
+  const box = document.getElementById("fd-mensagens");
   try {
     const contatos = await apiFetch("/api/usuarios/contatos");
-    const diretor = contatos.find((c) => c.perfil === "diretor");
-    if (!diretor) {
-      lista.innerHTML = '<div class="notif-vazio" data-i18n="Nenhum diretor cadastrado no momento.">Nenhum diretor cadastrado no momento.</div>';
-      document.getElementById("fd-mensagens").innerHTML = '<p class="td-vazio" data-i18n="Canal indisponível.">Canal indisponível.</p>';
-      return;
-    }
-    const conv = await apiFetch("/api/conversas", { method: "POST", body: { destinatario_id: diretor.id } });
-    conversaId = conv.id;
-
-    lista.innerHTML = `
-      <div class="conv-item active">
-        <div class="conv-topo"><strong>${escapeHtml(t("Direção — {nome}", {nome: conv.outro_nome}))}</strong></div>
-        <p id="fd-ultima">${escapeHtml(conv.ultima_mensagem || t("Conversa iniciada"))}</p>
-      </div>`;
-    document.getElementById("fd-titulo").textContent = t("Direção — {nome}", {nome: conv.outro_nome});
-    document.getElementById("fd-sub").textContent = `${rotuloPerfil(conv.outro_perfil)} · ${t("Mensagem direta")}`;
-    document.getElementById("fd-input").disabled = false;
-    document.getElementById("fd-enviar").disabled = false;
-
-    await buscarMensagens(true);
-    timer = setInterval(() => buscarMensagens(false), 4000);
-  } catch (e) {
-    lista.innerHTML = `<div class="notif-vazio">${escapeHtml(t(e.message))}</div>`;
-  }
+    const diretor = contatos.find(c => c.perfil === "diretor");
+    const principal = diretor ? await apiFetch("/api/conversas", {method:"POST",body:{destinatario_id:diretor.id}}) : null;
+    const lista = await apiFetch("/api/conversas");
+    if (!lista.length) { I18n.marcar(box, "Canal indisponível."); return; }
+    seletor.replaceChildren(...lista.map(c => new Option(c.outro_nome + " · " + rotuloPerfil(c.outro_perfil), c.id)));
+    document.getElementById("fd-escolha").hidden = lista.length < 2;
+    const alvo = new URLSearchParams(location.search).get("conversa");
+    const abrir = id => {
+      const c = lista.find(x => x.id === id);
+      if (!c) return;
+      clearInterval(timer);
+      seletor.value = conversaId = c.id;
+      ultimaEm = null;
+      const nome = document.getElementById("fd-titulo");
+      delete nome.dataset.i18n;
+      nome.textContent = c.outro_nome;
+      const sub = document.getElementById("fd-sub");
+      delete sub.dataset.i18n;
+      sub.textContent = rotuloPerfil(c.outro_perfil) + " · " + t("Mensagem direta");
+      document.getElementById("fd-input").disabled = false;
+      document.getElementById("fd-input").value = "";
+      document.getElementById("fd-enviar").disabled = false;
+      box.innerHTML = "";
+      buscarMensagens(true);
+      timer = setInterval(() => buscarMensagens(false), 4000);
+    };
+    seletor.onchange = () => abrir(seletor.value);
+    abrir(lista.find(c => c.id === alvo)?.id || principal?.id || lista[0].id);
+  } catch (e) { box.textContent = t(e.message); }
 }
 
 function boasVindas() {
-  const nome = (getUsuario()?.nome || "").split(" ")[0];
-  return `
-    <article class="msg msg-boas-vindas">
-      <div class="msg-topo"><strong data-i18n="Direção">Direção</strong></div>
-      <p>${escapeHtml(t("Olá{nome}. Como podemos ajudar? Suas mensagens neste canal são tratadas com total sigilo.", {nome: nome ? " " + nome : ""}))}</p>
-    </article>`;
+  return '<p class="td-vazio msg-boas-vindas" data-i18n="Inicie a conversa enviando uma mensagem.">Inicie a conversa enviando uma mensagem.</p>';
 }
 
 async function buscarMensagens(inicial) {
@@ -59,7 +51,9 @@ async function buscarMensagens(inicial) {
   const box = document.getElementById("fd-mensagens");
   try {
     const q = ultimaEm ? `?depois=${encodeURIComponent(ultimaEm)}` : "";
-    const msgs = await apiFetch(`/api/conversas/${conversaId}/mensagens${q}`);
+    const atual = conversaId;
+    const msgs = await apiFetch(`/api/conversas/${atual}/mensagens${q}`);
+    if (atual !== conversaId) return;
 
     if (inicial) box.innerHTML = "";                        // tira o "Carregando..."
     if (inicial && !msgs.length) { box.innerHTML = boasVindas(); return; }
@@ -73,8 +67,6 @@ async function buscarMensagens(inicial) {
         <p>${escapeHtml(m.texto)}</p>
       </article>`).join(""));
     ultimaEm = msgs[msgs.length - 1].criado_em;
-    const ultima = document.getElementById("fd-ultima");
-    if (ultima) ultima.textContent = msgs[msgs.length - 1].texto;
     box.scrollTop = box.scrollHeight;
   } catch (e) {
     if (inicial) box.innerHTML = `<p class="td-vazio">${escapeHtml(t(e.message))}</p>`;

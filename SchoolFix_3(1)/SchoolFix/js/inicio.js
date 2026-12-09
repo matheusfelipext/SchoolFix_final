@@ -19,7 +19,8 @@ async function carregarDashboard() {
     document.getElementById("kpi-analise").textContent = lista.filter(c => c.status === "em_analise").length;
     document.getElementById("kpi-resolvidas").textContent = lista.filter(c => c.status === "resolvido").length;
     const fila = pessoal ? lista : lista.filter(c => c.status !== "resolvido").sort(ordenarAtendimento);
-    const url = document.querySelector(".painel-lista a").getAttribute("href");
+    const atalho = document.querySelector(".painel-lista a");
+    const url = atalho.dataset.listaOrigem || atalho.getAttribute("href");
     const itens = fila.slice(0, 5).map(c => {
       const destino = url + (url.includes("?") ? "&" : "?") + "id=" + encodeURIComponent(c.id);
       return `<li><a class="postagem-recente" href="${escapeHtml(destino)}">

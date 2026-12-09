@@ -5,7 +5,7 @@
      através dos atributos data-usuario="..." do HTML.
    - Dados de contato editáveis (nome social, telefone, e-mail alternativo, endereço)
      ficam no localStorage, uma chave por usuário: schoolfix_perfil_<id>.
-     Campos que a conta não tem (CPF, RG, curso...) continuam como texto do HTML. */
+     O perfil exibe apenas campos da conta e os contatos opcionais. */
 
 const CAMPOS_EXTRAS = ["social", "telefone", "email2", "endereco"];
 
@@ -34,11 +34,11 @@ document.addEventListener("DOMContentLoaded", () => {
 // ---------------------------------------------------------------------------
 function mostrarPerfil() {
   const extras = lerExtras();
-  const primeiroNome = (getUsuario()?.nome || "").split(" ")[0];
+
   document.querySelectorAll("[data-extra]").forEach((el) => {
     const chave = el.dataset.extra;
-    const valor = extras[chave] || (chave === "social" ? primeiroNome : "");
-    el.textContent = valor || "—";
+    if (extras[chave]) el.textContent = extras[chave];
+    else I18n.marcar(el, "Não informado");
   });
 }
 
@@ -46,17 +46,11 @@ function mostrarPerfil() {
 // perfil-editar.html — formulário
 // ---------------------------------------------------------------------------
 function configurarEdicao() {
-  const u = getUsuario() || {};
   const $ = (id) => document.getElementById(id);
   const extras = lerExtras();
 
-  // Bloqueados (só a secretaria altera): vêm da conta
-  $("nome").value = u.nome || "";
-  $("matricula").value = u.matricula || "";
-  $("email").value = u.email || "";
-
   // Os campos de contato são isolados pelo identificador da conta.
-  $("social").value = extras.social ?? (u.nome || "").split(" ")[0];   // sem nada salvo: primeiro nome
+  $("social").value = extras.social ?? "";
   if (extras.telefone != null) $("telefone").value = extras.telefone;
   if (extras.email2 != null) $("email2").value = extras.email2;
   if (extras.endereco != null) $("endereco").value = extras.endereco;

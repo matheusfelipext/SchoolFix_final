@@ -65,3 +65,31 @@ document.addEventListener("DOMContentLoaded", async () => {
     catch (err) { toast(err.message, "erro"); }
   });
 });
+
+// Uma seção por vez, com links compartilháveis e suporte a Voltar/Avançar.
+document.addEventListener("DOMContentLoaded", () => {
+  const nav = document.querySelector(".atalhos-config"), cols = document.querySelector(".settings-cols");
+  if (!nav || !cols) return;
+  const links = Array.from(nav.querySelectorAll('a[href^="#"]'));
+  const paineis = links.map(a => document.getElementById(a.hash.slice(1)));
+  if (!paineis.length || paineis.some(p => !p)) return;
+  cols.classList.add("sf-sectioned");
+  function mostrar(focar) {
+    const i = Math.max(0, links.findIndex(a => a.hash === location.hash));
+    links.forEach((a,j) => {
+      paineis[j].hidden = j !== i;
+      if (j === i) a.setAttribute("aria-current","location"); else a.removeAttribute("aria-current");
+    });
+    if (focar) paineis[i].focus({preventScroll:true});
+  }
+  nav.addEventListener("click", e => {
+    const a = e.target.closest("a");
+    if (!a || !links.includes(a) || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    if (location.hash !== a.hash) history.pushState(null, "", a.hash);
+    mostrar(true);
+  });
+  window.addEventListener("hashchange", () => mostrar(false));
+  window.addEventListener("popstate", () => mostrar(false));
+  mostrar(false);
+});

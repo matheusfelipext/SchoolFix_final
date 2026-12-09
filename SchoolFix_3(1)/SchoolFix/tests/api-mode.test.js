@@ -216,3 +216,20 @@ test("faixas de espera, alerta único, preferência, resolução e reabertura", 
   assert.equal((await detalhe()).prioridade,"alta");
   assert.equal((await alertas()).length,4);
 });
+
+test("o aviso de mensagem leva à conversa correta e o aluno responde ao gestor", async () => {
+  const {window:w} = navegador();
+  w.setToken("demo-u-ginfra");
+  const conversa = await w.apiFetch("/api/conversas",{method:"POST",body:{destinatario_id:"u-aluno"}});
+  const enviar = texto => w.apiFetch("/api/conversas/"+conversa.id+"/mensagens",{method:"POST",body:{texto}});
+  await enviar("O reparo foi agendado.");
+  w.setToken("demo-u-aluno");
+  const aviso = (await w.apiFetch("/api/notificacoes")).find(n => n.conversa_id === conversa.id);
+  assert.equal(aviso.tipo,"nova_mensagem");
+  assert.ok((await w.apiFetch("/api/conversas")).some(c => c.id === aviso.conversa_id && c.outro_id === "u-ginfra"));
+  await enviar("Obrigado pelo retorno!");
+  w.setToken("demo-u-ginfra");
+  assert.equal((await w.apiFetch("/api/conversas/"+conversa.id+"/mensagens")).at(-1).texto,"Obrigado pelo retorno!");
+  w.setToken("demo-u-prof");
+  assert.ok(!(await w.apiFetch("/api/conversas")).some(c => c.id === conversa.id));
+});

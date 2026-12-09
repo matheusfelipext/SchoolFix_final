@@ -30,6 +30,8 @@ function getUsuario() {
 }
 function setUsuario(usuario) { sessionStorage.setItem(CHAVE_USUARIO, JSON.stringify(usuario)); }
 function encerrarSessao() {
+  const conta = getUsuario();
+  if (conta) sessionStorage.removeItem("schoolfix_rascunho_" + conta.id);
   sessionStorage.removeItem(CHAVE_TOKEN);
   sessionStorage.removeItem(CHAVE_USUARIO);
 }
@@ -246,7 +248,7 @@ async function abrirNotificacoes() {
         <button type="button" class="link-action" id="notif-ler-todas" data-i18n="Marcar todas como lidas">Marcar todas como lidas</button>
       </div>
       ${lista.map((n) => `
-        <button type="button" class="notif-item ${n.lida ? "" : "nao-lida"}" data-id="${n.id}" data-chamado="${n.chamado_id || ""}">
+        <button type="button" class="notif-item ${n.lida ? "" : "nao-lida"}" data-id="${n.id}" data-chamado="${escapeHtml(n.chamado_id || "")}" data-conversa="${escapeHtml(n.conversa_id || "")}" data-tipo="${escapeHtml(n.tipo)}">
           <span class="notif-titulo">${escapeHtml(tituloNotificacao(n))}</span>
           <span class="notif-data">${formatarData(n.criado_em, true)}</span>
         </button>`).join("")}`;
@@ -263,7 +265,10 @@ async function abrirNotificacoes() {
           item.classList.remove("nao-lida");
           atualizarBadgeNotificacoes();
         }
-        if (item.dataset.chamado) window.location.href = `${paginaReclamacoes()}?id=${item.dataset.chamado}`;
+        if (item.dataset.tipo === "nova_mensagem") {
+          const url = ["aluno", "professor"].includes(getUsuario().perfil) ? "fale-direcao.html" : "mensagens.html";
+          window.location.href = url + (item.dataset.conversa ? "?conversa=" + encodeURIComponent(item.dataset.conversa) : "");
+        } else if (item.dataset.chamado) window.location.href = `${paginaReclamacoes()}?id=${item.dataset.chamado}`;
       };
     });
   } catch (e) {

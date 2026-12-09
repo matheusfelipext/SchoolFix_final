@@ -45,7 +45,7 @@
           <a aria-current="page" class="nav-item active" href="nova-reclamacao.html"><i class="ti ti-plus" aria-hidden="true"></i><span data-i18n="Nova postagem">Nova postagem</span></a>
           <p class="nav-section" data-i18n="Comunicação">Comunicação</p>
           <a class="nav-item" href="chat.html"><i class="ti ti-message-2" aria-hidden="true"></i><span data-i18n="Chat Geral">Chat Geral</span></a>
-          <a class="nav-item" href="fale-direcao.html"><i class="ti ti-mail" aria-hidden="true"></i><span data-i18n="Fale com a Direção">Fale com a Direção</span></a>
+          <a class="nav-item" href="fale-direcao.html"><i class="ti ti-mail" aria-hidden="true"></i><span data-i18n="Mensagens privadas">Mensagens privadas</span></a>
           <p class="nav-section" data-i18n="Minha conta">Minha conta</p>
           <a class="nav-item" href="grade.html"><i class="ti ti-calendar-event" aria-hidden="true"></i><span data-i18n="Grade de aulas">Grade de aulas</span></a>
           <a class="nav-item" href="perfil.html"><i class="ti ti-user" aria-hidden="true"></i><span data-i18n="Perfil">Perfil</span></a>
@@ -79,10 +79,10 @@
 
         <main class="content-area" id="conteudo">
           <div class="card formulario-ocorrencia">
-            <div class="form-header"><h1 data-i18n="Nova postagem">Nova postagem</h1>
+            <div class="form-header"><div class="sf-eyebrow" data-i18n="Mural">Mural</div><h1 data-i18n="Nova postagem">Nova postagem</h1>
               <p data-i18n="O texto e a imagem ficarão visíveis no mural da escola.">O texto e a imagem ficarão visíveis no mural da escola.</p>
               <a class="link-action" href="fale-direcao.html"><i class="ti ti-lock" aria-hidden="true"></i><span data-i18n="Enviar mensagem privada">Enviar mensagem privada</span></a></div>
-            <form id="form-nova-ocorrencia">
+            <form id="form-nova-ocorrencia"><p id="rascunho-aviso" class="sf-rascunho" role="status" hidden></p>
               <div class="form-group">
                 <label class="form-label" for="oc-tipo" data-i18n="Tipo de postagem">Tipo de postagem</label>
                 <select id="oc-tipo" name="tipo" class="form-control" required>
@@ -104,7 +104,7 @@
               <div class="form-group form-check"><label><input type="checkbox" id="oc-anonimo" /> <span data-i18n="Ocultar meu nome no mural">Ocultar meu nome no mural</span></label></div>
               <div class="form-group form-check" id="box-pedagogico"><label><input type="checkbox" id="oc-pedagogico" /> <span data-i18n="Prioridade pedagógica (acompanhamento da coordenação)">Prioridade pedagógica (acompanhamento da coordenação)</span></label></div>
               <div class="form-group"><label class="form-label" for="oc-imagem"><i class="ti ti-paperclip" aria-hidden="true"></i> <span data-i18n="Imagem (opcional)">Imagem (opcional)</span></label>
-                <label class="file-upload-box" for="oc-imagem"><i class="ti ti-cloud-upload" aria-hidden="true"></i><span id="file-label"><strong data-i18n="Selecionar uma imagem">Selecionar uma imagem</strong> <span data-i18n="(máx. 2 MB)">(máx. 2 MB)</span></span><input type="file" id="oc-imagem" accept="image/*" /></label>
+                <label class="file-upload-box" for="oc-imagem"><i class="ti ti-cloud-upload" aria-hidden="true"></i><span id="file-label"><strong data-i18n="Selecionar uma imagem">Selecionar uma imagem</strong> <span data-i18n="(máx. 2 MB)">(máx. 2 MB)</span></span><input type="file" id="oc-imagem" autocomplete="off" accept="image/*" /></label>
                 <div id="container-preview" hidden><button id="remover-imagem" type="button" class="link-action" data-i18n="Remover imagem">Remover imagem</button><img id="img-preview" alt="Prévia da imagem selecionada"  data-i18n-alt="Prévia da imagem selecionada"/></div></div>
               <button type="submit" class="btn btn-primary botao-publicar"><i class="ti ti-send" aria-hidden="true"></i> <span data-i18n="Publicar">Publicar</span></button>
             </form>

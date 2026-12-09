@@ -45,7 +45,7 @@
           <a class="nav-item" href="nova-reclamacao.html"><i class="ti ti-plus" aria-hidden="true"></i><span data-i18n="Nova postagem">Nova postagem</span></a>
           <p class="nav-section" data-i18n="Comunicação">Comunicação</p>
           <a aria-current="page" class="nav-item active" href="chat.html"><i class="ti ti-message-2" aria-hidden="true"></i><span data-i18n="Chat Geral">Chat Geral</span></a>
-          <a class="nav-item" href="fale-direcao.html"><i class="ti ti-mail" aria-hidden="true"></i><span data-i18n="Fale com a Direção">Fale com a Direção</span></a>
+          <a class="nav-item" href="fale-direcao.html"><i class="ti ti-mail" aria-hidden="true"></i><span data-i18n="Mensagens privadas">Mensagens privadas</span></a>
           <p class="nav-section" data-i18n="Minha conta">Minha conta</p>
           <a class="nav-item" href="grade.html"><i class="ti ti-calendar-event" aria-hidden="true"></i><span data-i18n="Grade de aulas">Grade de aulas</span></a>
           <a class="nav-item" href="perfil.html"><i class="ti ti-user" aria-hidden="true"></i><span data-i18n="Perfil">Perfil</span></a>
@@ -78,19 +78,19 @@
         </header>
 
         <main class="content-area" id="conteudo">
-          <h1 class="visualmente-oculto" data-i18n="Chat Geral">Chat Geral</h1>
+          <h1 class="sf-page-title" data-i18n="Chat Geral">Chat Geral</h1>
           <section class="view active" id="view-chat">
             <div class="chat-layout">
               <section class="chat-col">
                 <div class="chat-col-header"><h3 data-i18n="Canais Escolares">Canais Escolares</h3><p data-i18n="Selecione um canal para participar">Selecione um canal para participar</p></div>
-                <div class="channel-list" id="lista-canais"><div class="notif-vazio" data-i18n="Carregando canais...">Carregando canais...</div></div>
+                <label class="sf-channel-label" for="canal-mobile" data-i18n="Escolher canal">Escolher canal</label><select id="canal-mobile"></select><div class="channel-list" id="lista-canais"><div class="notif-vazio" data-i18n="Carregando canais...">Carregando canais...</div></div>
               </section>
               <section class="chat-col">
                 <div class="chat-col-header"><h3 id="canal-nome-atual" data-i18n="# geral"># geral</h3><p id="canal-desc-atual" data-i18n="Avisos e discussões gerais">Avisos e discussões gerais</p></div>
-                <div class="chat-messages" id="chat-mensagens"></div>
+                <div role="log" aria-live="polite" aria-relevant="additions" class="chat-messages" id="chat-mensagens"></div>
                 <div class="chat-input-bar">
                   <input id="chat-input" placeholder="Digite sua mensagem no canal..." aria-label="Mensagem" disabled  data-i18n-placeholder="Digite sua mensagem no canal..." data-i18n-aria-label="Mensagem"/>
-                  <button type="button" class="send-btn" id="chat-enviar" title="Enviar" disabled data-i18n-title="Enviar"><i class="ti ti-send" aria-hidden="true"></i></button>
+                  <button type="button" class="send-btn" id="chat-enviar" title="Enviar" disabled data-i18n-title="Enviar"><i class="ti ti-send" aria-hidden="true"></i><span data-i18n="Enviar">Enviar</span></button>
                 </div>
               </section>
             </div>

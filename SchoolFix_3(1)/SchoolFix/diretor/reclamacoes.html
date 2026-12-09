@@ -83,15 +83,16 @@
             <div class="inicio-topo"><h1 class="page-title" data-i18n="Mural da escola">Mural da escola</h1>
               <a class="btn btn-primary" href="nova-ocorrencia.html"><i class="ti ti-plus" aria-hidden="true"></i><span data-i18n="Nova postagem">Nova postagem</span></a></div>
             <div class="card mural-filtros">
-              <div class="filtros-linha">
+
                 <label class="filtro-campo" for="busca-reclamacoes"><span data-i18n="Buscar postagens">Buscar postagens</span>
                   <input type="search" id="busca-reclamacoes" data-i18n-placeholder="Título, categoria ou protocolo" placeholder="Título, categoria ou protocolo" /></label>
+              <details class="sf-filtrar" id="filtros-avancados" open><summary><span data-i18n="Filtrar postagens">Filtrar postagens</span><span id="filtros-ativos"></span></summary><div class="filtros-linha">
                 <label class="filtro-campo" for="escopo"><span data-i18n="Exibir">Exibir</span><select id="escopo"><option value="" data-i18n="Toda a escola">Toda a escola</option><option value="minhas" data-i18n="Minhas postagens">Minhas postagens</option></select></label><label class="filtro-campo" for="filtros-status"><span data-i18n="Status">Status</span><select id="filtros-status"><option value="" data-i18n="Todos">Todos</option><option value="aberto" data-i18n="Em aberto">Em aberto</option><option value="pendente" data-i18n="Pendente">Pendente</option><option value="em_analise" data-i18n="Em Análise">Em Análise</option><option value="resolvido" data-i18n="Resolvido">Resolvido</option></select></label>
               </div>
               <div class="tipos-linha">
                 <div id="filtros-tipo" class="filter-tabs" role="group" aria-label="Tipo de postagem" data-i18n-aria-label="Tipo de postagem"><button class="filter-tab" type="button" data-tipo="" aria-pressed="false" data-i18n="Todas">Todas</button><button class="filter-tab" type="button" data-tipo="reclamacao" aria-pressed="false" data-i18n="Reclamações">Reclamações</button><button class="filter-tab" type="button" data-tipo="sugestao" aria-pressed="false" data-i18n="Sugestões">Sugestões</button></div>
                 <button type="button" id="limpar-filtros" class="link-action" data-i18n="Limpar filtros">Limpar filtros</button>
-              </div>
+              </div></details>
             </div>
             <details class="regra-prazo"><summary data-i18n="Como funciona a prioridade?">Como funciona a prioridade?</summary><p data-i18n="A prioridade mínima passa a média após 2 dias, alta após 4 e urgente após 7. Em caso de empate, o chamado mais antigo vem primeiro.">A prioridade mínima passa a média após 2 dias, alta após 4 e urgente após 7. Em caso de empate, o chamado mais antigo vem primeiro.</p></details>
             <div class="card mural-lista">
@@ -112,12 +113,12 @@
                   <span id="detalhe-badge-prioridade"></span>
                 </div>
                 <h1 class="titulo" id="detalhe-titulo"></h1>
-                <p class="meta" id="detalhe-meta"></p>
+                <p class="meta" id="detalhe-meta"></p><div class="sf-status"><div><span class="section-label" data-i18n="Status atual">Status atual</span><span id="detalhe-badge-status"></span></div><p id="orientacao-status"></p></div>
                 <hr class="divider" />
                 <p class="section-label" data-i18n="Descrição">Descrição</p>
                 <p class="desc" id="detalhe-descricao"></p>
                 <img class="detalhe-imagem" id="detalhe-imagem" alt="" style="display:none" />
-                <p class="section-label" data-i18n="Status atual">Status atual</p><p id="detalhe-badge-status"></p>
+
                 <label for="detalhe-status" class="section-label" data-i18n="Atualizar Status">Atualizar Status</label>
                 <select id="detalhe-status">
                   <option value="pendente" data-i18n="Pendente">Pendente</option>

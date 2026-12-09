@@ -45,7 +45,7 @@
           <a class="nav-item" href="nova-reclamacao.html"><i class="ti ti-plus" aria-hidden="true"></i><span data-i18n="Nova postagem">Nova postagem</span></a>
           <p class="nav-section" data-i18n="Comunicação">Comunicação</p>
           <a class="nav-item" href="chat.html"><i class="ti ti-message-2" aria-hidden="true"></i><span data-i18n="Chat Geral">Chat Geral</span></a>
-          <a class="nav-item" href="fale-direcao.html"><i class="ti ti-mail" aria-hidden="true"></i><span data-i18n="Fale com a Direção">Fale com a Direção</span></a>
+          <a class="nav-item" href="fale-direcao.html"><i class="ti ti-mail" aria-hidden="true"></i><span data-i18n="Mensagens privadas">Mensagens privadas</span></a>
           <p class="nav-section" data-i18n="Minha conta">Minha conta</p>
           <a aria-current="page" class="nav-item active" href="grade.html"><i class="ti ti-calendar-event" aria-hidden="true"></i><span data-i18n="Grade de horários">Grade de horários</span></a>
           <a class="nav-item" href="perfil.html"><i class="ti ti-user" aria-hidden="true"></i><span data-i18n="Perfil">Perfil</span></a>
@@ -81,7 +81,8 @@
           <section class="view active">
             <h1 class="page-title" style="margin-bottom: 4px" data-i18n="Grade de horários">Grade de horários</h1>
             <p class="greeting-sub" data-i18n="Análise e Desenvolvimento de Sistemas · 2º semestre de 2026 · Noturno">Análise e Desenvolvimento de Sistemas · 2º semestre de 2026 · Noturno</p>
-            <div class="card">
+            <div class="grade-mobile"><label for="grade-dia" data-i18n="Dia da semana">Dia da semana</label><select id="grade-dia"></select><ul id="grade-agenda"></ul><p class="text-muted" data-i18n="Sala 204 · Bloco B · Em caso de alteração, a coordenação avisa pelo canal #pedagogico">Sala 204 · Bloco B · Em caso de alteração, a coordenação avisa pelo canal #pedagogico</p></div>
+            <div class="card grade-semana">
               <p class="text-muted" id="grade-hoje" style="margin:0 0 12px;font-size:13px"></p>
               <div class="tabela-scroll">
                 <table>
@@ -94,7 +95,7 @@
                   <tfoot><tr><td colspan="6" class="tabela-rodape" data-i18n="Sala 204 · Bloco B · Em caso de alteração, a coordenação avisa pelo canal #pedagogico">Sala 204 · Bloco B · Em caso de alteração, a coordenação avisa pelo canal #pedagogico</td></tr></tfoot>
                 </table>
               </div>
-              <a class="btn btn-outline" href="perfil.html" style="margin-top:14px;display:inline-flex;align-items:center;gap:6px"><i class="ti ti-arrow-left" aria-hidden="true"></i> <span data-i18n="Voltar ao perfil">Voltar ao perfil</span></a>
+
             </div>
           </section>
         </main>

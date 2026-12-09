@@ -78,7 +78,7 @@
         </header>
 
         <main class="content-area" id="conteudo">
-          <h1 class="visualmente-oculto" data-i18n="Mensagens Diretas">Mensagens Diretas</h1>
+          <h1 class="sf-page-title" data-i18n="Mensagens Diretas">Mensagens Diretas</h1>
           <section class="view active" id="view-mensagens">
             <div class="chat-layout">
               <!-- Coluna da Esquerda: Lista de Conversas -->
@@ -86,13 +86,13 @@
                 <div class="chat-col-header" style="display:flex;justify-content:space-between;align-items:flex-start;padding:16px;">
                   <div>
                     <h3 data-i18n="Mensagens Diretas">Mensagens Diretas</h3>
-                    <p style="font-size:12px;color:var(--text-secondary);" data-i18n="Converse com professores, gestores ou responsáveis">Converse com professores, gestores ou responsáveis</p>
+                    <p style="font-size:12px;color:var(--text-secondary);" data-i18n="Abra uma conversa para ler e responder.">Abra uma conversa para ler e responder.</p>
                   </div>
-                  <button class="icon-btn" style="background:var(--primary);" title="Nova conversa" id="btn-nova-conversa" data-i18n-title="Nova conversa"><i class="ti ti-plus" aria-hidden="true"></i></button>
+                  <button class="btn btn-primary" type="button" id="btn-nova-conversa" aria-expanded="false" aria-controls="painel-nova-conversa"><i class="ti ti-plus" aria-hidden="true"></i><span data-i18n="Nova conversa">Nova conversa</span></button>
                 </div>
 
                 <div class="card" id="painel-nova-conversa" style="display:none;margin:0 16px 12px;padding:12px;">
-                  <label style="font-size:12px;font-weight:600;" data-i18n="Iniciar conversa com:">Iniciar conversa com:</label>
+                  <label for="select-novo-contato" style="font-size:12px;font-weight:600;" data-i18n="Iniciar conversa com:">Iniciar conversa com:</label>
                   <select id="select-novo-contato" style="width:100%;margin:8px 0;border:1px solid var(--border-input);border-radius:var(--radius);padding:8px;"></select>
                   <button class="btn btn-primary" id="btn-confirmar-nova-conversa" style="width:100%;" data-i18n="Iniciar">Iniciar</button>
                 </div>
@@ -104,18 +104,18 @@
 
               <!-- Coluna da Direita: Área do Chat Ativo -->
               <div class="chat-col">
-                <div class="chat-col-header" id="conversa-header" style="padding:16px;border-bottom:1px solid var(--border, #e2e8f0);">
+                <button type="button" class="sf-back" id="voltar-conversas"><i class="ti ti-arrow-left" aria-hidden="true"></i><span data-i18n="Conversas">Conversas</span></button><div class="chat-col-header" id="conversa-header" style="padding:16px;border-bottom:1px solid var(--border, #e2e8f0);">
                   <h3 data-i18n="Selecione uma conversa">Selecione uma conversa</h3>
                   <p>&nbsp;</p>
                 </div>
 
-                <div class="chat-messages" id="conversa-mensagens">
-                  <p style="color:var(--text-secondary);font-size:13px;" data-i18n="Escolha uma conversa na coluna à esquerda.">Escolha uma conversa na coluna à esquerda.</p>
+                <div role="log" aria-live="polite" aria-relevant="additions" class="chat-messages" id="conversa-mensagens">
+                  <p style="color:var(--text-secondary);font-size:13px;" data-i18n="Escolha uma conversa ou inicie uma nova.">Escolha uma conversa ou inicie uma nova.</p>
                 </div>
 
                 <div class="chat-input-bar">
-                  <input id="conversa-input" placeholder="Digite sua resposta..." disabled style="flex:1;" data-i18n-placeholder="Digite sua resposta...">
-                  <button class="send-btn" id="conversa-enviar" disabled><i class="ti ti-send" aria-hidden="true"></i></button>
+                  <input id="conversa-input" aria-label="Mensagem" data-i18n-aria-label="Mensagem" placeholder="Digite sua resposta..." disabled style="flex:1;" data-i18n-placeholder="Digite sua resposta...">
+                  <button class="send-btn" id="conversa-enviar" disabled><i class="ti ti-send" aria-hidden="true"></i><span data-i18n="Enviar">Enviar</span></button>
                 </div>
               </div>
             </div>

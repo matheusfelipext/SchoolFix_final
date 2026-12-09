@@ -79,7 +79,7 @@
     ];
     const conversas = [
       { id: "v-1", participantes: ["u-aluno", "u-dir"], nomes: { "u-aluno": "Lucas Andrade", "u-dir": "Matheus Felipe" }, perfis: { "u-aluno": "aluno", "u-dir": "diretor" },
-        ultima_mensagem: "Olá Lucas. Como podemos ajudar? Suas mensagens neste canal são tratadas com total sigilo.", ultima_mensagem_em: diasAtras(1, 14) },
+        ultima_mensagem: "Olá, Lucas. Pode contar aqui o que aconteceu.", ultima_mensagem_em: diasAtras(1, 14) },
       { id: "v-2", participantes: ["u-dir", "u-ginfra"], nomes: { "u-dir": "Matheus Felipe", "u-ginfra": "Carlos Lima" }, perfis: { "u-dir": "diretor", "u-ginfra": "gestor" },
         ultima_mensagem: "Diretor, o técnico já terminou a vistoria do teto do laboratório.", ultima_mensagem_em: diasAtras(0, 8) },
     ];
@@ -89,7 +89,7 @@
     ];
     const notificacoes = [
       { id: id(), usuario_id: "u-dir", tipo: "novo_chamado", chamado_id: "c-1", titulo: "URGENTE em Infraestrutura: Infiltração no teto do Laboratório de Química", lida: false, criado_em: diasAtras(1) },
-      { id: id(), usuario_id: "u-dir", tipo: "nova_mensagem", chamado_id: null, titulo: "Nova mensagem de Carlos Lima", lida: false, criado_em: diasAtras(0, 8) },
+      { id: id(), usuario_id: "u-dir", tipo: "nova_mensagem", chamado_id: null, conversa_id:"v-2", titulo: "Nova mensagem de Carlos Lima", lida: false, criado_em: diasAtras(0, 8) },
       { id: id(), usuario_id: "u-ginfra", tipo: "novo_chamado", chamado_id: "c-1", titulo: "Novo chamado (urgente) em Infraestrutura: Infiltração no teto do Laboratório de Química", lida: false, criado_em: diasAtras(1) },
       { id: id(), usuario_id: "u-aluno", tipo: "nova_resposta", chamado_id: "c-2", titulo: 'Seu chamado "Projetor da Sala 12 com defeito" recebeu uma resposta oficial.', lida: false, criado_em: diasAtras(1) },
       { id: id(), usuario_id: "u-aluno", tipo: "status_atualizado", chamado_id: "c-2", titulo: 'Seu chamado "Projetor da Sala 12 com defeito" mudou para: Em análise', lida: true, criado_em: diasAtras(1) },
@@ -138,12 +138,12 @@
     return d;
   };
   const pref = (u, chave) => (u.preferencias?.notificacoes?.[chave] !== false);
-  function notificar(usuario_id, tipo, titulo, chamado_id = null) {
+  function notificar(usuario_id, tipo, titulo, chamado_id = null, conversa_id = null) {
     const u = db.usuarios.find((x) => x.id === usuario_id);
     if (!u) return;
     const chave = { nova_mensagem: "mensagens_diretas", status_atualizado: "status_chamados", nova_resposta: "respostas", novo_chamado_urgente: "chamados_urgentes" }[tipo];
     if (chave && !pref(u, chave)) return;
-    db.notificacoes.push({ id: id(), usuario_id, tipo: tipo === "novo_chamado_urgente" ? "novo_chamado" : tipo, chamado_id, titulo, lida: false, criado_em: agora() });
+    db.notificacoes.push({ id: id(), usuario_id, tipo: tipo === "novo_chamado_urgente" ? "novo_chamado" : tipo, chamado_id, conversa_id, titulo, lida: false, criado_em: agora() });
   }
   const podeGerenciar = (c, u) => u.perfil === "diretor" || u.perfil === "coordenador" || (u.perfil === "gestor" && c.area_id === u.area_id);
   const visiveis = (u) => db.chamados.filter(c => pertence(c, u)).sort((a, b) => (a.criado_em < b.criado_em ? 1 : -1));
@@ -303,7 +303,7 @@
         if (!(body.texto || "").trim()) erro("texto é obrigatório.");
         const msg = { id: id(), conversa_id: v.id, autor_id: u.id, autor_nome: u.nome, texto: body.texto.trim(), lida: false, criado_em: agora() };
         db.mensagens_diretas.push(msg); v.ultima_mensagem = msg.texto; v.ultima_mensagem_em = msg.criado_em;
-        notificar(v.participantes.find((p) => p !== u.id), "nova_mensagem", `Nova mensagem de ${u.nome}`); salvar(); return msg;
+        notificar(v.participantes.find((p) => p !== u.id), "nova_mensagem", `Nova mensagem de ${u.nome}`, null, v.id); salvar(); return msg;
       }
       const msgs = db.mensagens_diretas.filter((m) => m.conversa_id === v.id && (!q.depois || m.criado_em > q.depois)).sort((a, b) => (a.criado_em > b.criado_em ? 1 : -1));
       msgs.forEach((m) => { if (m.autor_id !== u.id) m.lida = true; }); salvar();

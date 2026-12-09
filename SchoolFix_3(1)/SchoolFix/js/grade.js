@@ -34,3 +34,33 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 });
+
+// A tabela semanal continua sendo a única fonte da agenda por dia.
+document.addEventListener("DOMContentLoaded", () => {
+  const semana = document.querySelector(".grade-semana table");
+  const select = document.getElementById("grade-dia");
+  if (!semana || !select) return;
+  const dias = Array.from(semana.tHead.rows[0].cells).slice(1);
+  const hoje = new Date().getDay();
+  function desenhar() {
+    const indice = Number(select.value);
+    const agenda = document.getElementById("grade-agenda");
+    agenda.replaceChildren(...Array.from(semana.tBodies[0].rows, linha => {
+      const li = document.createElement("li"), hora = document.createElement("small"), aula = document.createElement("strong");
+      hora.textContent = t(linha.cells[0].dataset.i18n || linha.cells[0].textContent);
+      const valor = linha.cells[indice].dataset.i18n || linha.cells[indice].textContent.trim();
+      aula.textContent = t(valor === "—" ? "Sem aula neste horário." : valor);
+      li.append(hora,aula);
+      return li;
+    }));
+  }
+  function carregar(indice) {
+    select.replaceChildren(...dias.map((dia,i) => new Option(t(dia.dataset.i18n || dia.textContent), i+1)));
+    select.value = String(indice);
+    desenhar();
+  }
+  carregar(hoje >= 1 && hoje <= 5 ? hoje : 1);
+  select.closest(".grade-mobile").classList.add("pronta");
+  select.addEventListener("change", desenhar);
+  document.addEventListener("idiomaAlterado", () => carregar(Number(select.value)));
+});

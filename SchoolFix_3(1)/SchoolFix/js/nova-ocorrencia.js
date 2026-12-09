@@ -23,12 +23,20 @@ document.addEventListener("DOMContentLoaded", () => {
   if (inputImg) {
     const label = document.getElementById("file-label");
     if (label) label.dataset.rotuloPadrao = label.innerHTML;
+    // Alguns navegadores restauram o arquivo no recarregamento da página.
+    // Uma foto só acompanha o rascunho se a pessoa a selecionar novamente.
+    if (performance.getEntriesByType("navigation")[0]?.type === "reload") {
+      const limpar = () => limparSelecaoImagem(inputImg, label, document.getElementById("img-preview"), document.getElementById("container-preview"));
+      limpar();
+      window.addEventListener("pageshow", limpar, {once:true});
+    }
     inputImg.addEventListener("change", previewImagem);
     document.getElementById("remover-imagem").addEventListener("click", () => {
       limparSelecaoImagem(inputImg, label, document.getElementById("img-preview"), document.getElementById("container-preview"));
       inputImg.focus();
     });
   }
+  prepararRascunho(form);
   form.addEventListener("submit", salvarOcorrencia);
 
   // Professor pode marcar "prioridade pedagógica"; para os demais o campo some
@@ -107,10 +115,41 @@ async function salvarOcorrencia(e) {
   try {
     dados.imagem = file ? await lerImagemBase64(file) : null;
     const criado = await apiFetch("/api/chamados", { method: "POST", body: dados });
+    try { sessionStorage.removeItem(chaveRascunho()); } catch {}
     toast(t("Postagem publicada! Protocolo #{protocolo}", {protocolo: criado.protocolo}), "sucesso");
     setTimeout(() => (window.location.href = `${paginaReclamacoes()}?id=${criado.id}`), 900);
   } catch (err) {
     toast(err.message, "erro");
     btn.disabled = false;
   }
+}
+
+// Somente texto e opções. A foto nunca é escrita no armazenamento de rascunhos.
+function chaveRascunho() { return "schoolfix_rascunho_" + getUsuario().id; }
+function prepararRascunho(form) {
+  const ids = ["oc-tipo","oc-titulo","categoria","prioridade","oc-descricao","oc-anonimo","oc-pedagogico"];
+  const campos = ids.map(id => document.getElementById(id)).filter(Boolean);
+  const chave = chaveRascunho();
+  try {
+    const salvo = JSON.parse(sessionStorage.getItem(chave) || "null");
+    if (salvo && campos.some(c => c.id === "oc-titulo" && salvo[c.id] || c.id === "oc-descricao" && salvo[c.id])) {
+      for (const c of campos) {
+        if (!(c.id in salvo) || c.disabled) continue;
+        if (c.type === "checkbox") c.checked = salvo[c.id] === true;
+        else if (c.tagName !== "SELECT" || Array.from(c.options).some(o => o.value === salvo[c.id])) c.value = salvo[c.id];
+      }
+      const aviso = document.getElementById("rascunho-aviso");
+      I18n.marcar(aviso, "Rascunho recuperado nesta aba. Se usou uma foto, selecione-a novamente.");
+      aviso.hidden = false;
+    }
+  } catch { /* O formulário funciona sem armazenamento. */ }
+  const gravar = () => {
+    const valores = Object.fromEntries(campos.map(c => [c.id,c.type === "checkbox" ? c.checked : c.value]));
+    try {
+      if (!(valores["oc-titulo"] || "").trim() && !(valores["oc-descricao"] || "").trim()) sessionStorage.removeItem(chave);
+      else sessionStorage.setItem(chave,JSON.stringify(valores));
+    } catch { /* O envio continua disponível. */ }
+  };
+  form.addEventListener("input",gravar);
+  form.addEventListener("change",gravar);
 }

@@ -45,7 +45,7 @@
           <a class="nav-item" href="nova-reclamacao.html"><i class="ti ti-plus" aria-hidden="true"></i><span data-i18n="Nova postagem">Nova postagem</span></a>
           <p class="nav-section" data-i18n="Comunicação">Comunicação</p>
           <a class="nav-item" href="chat.html"><i class="ti ti-message-2" aria-hidden="true"></i><span data-i18n="Chat Geral">Chat Geral</span></a>
-          <a class="nav-item" href="fale-direcao.html"><i class="ti ti-mail" aria-hidden="true"></i><span data-i18n="Fale com a Direção">Fale com a Direção</span></a>
+          <a class="nav-item" href="fale-direcao.html"><i class="ti ti-mail" aria-hidden="true"></i><span data-i18n="Mensagens privadas">Mensagens privadas</span></a>
           <p class="nav-section" data-i18n="Minha conta">Minha conta</p>
           <a class="nav-item" href="grade.html"><i class="ti ti-calendar-event" aria-hidden="true"></i><span data-i18n="Grade de aulas">Grade de aulas</span></a>
           <a aria-current="page" class="nav-item active" href="perfil.html"><i class="ti ti-user" aria-hidden="true"></i><span data-i18n="Perfil">Perfil</span></a>
@@ -77,59 +77,7 @@
           </div>
         </header>
 
-        <main class="content-area" id="conteudo">
-          <section class="view active">
-            <h1 class="page-title" style="margin-bottom: 4px" data-i18n="Perfil do Professor">Perfil do Professor</h1>
-            <p class="greeting-sub" data-i18n="Visualize e edite suas informações pessoais e profissionais.">Visualize e edite suas informações pessoais e profissionais.</p>
-
-            <div class="perfil-topo">
-              <div class="card perfil-cabecalho">
-                <div class="perfil-avatar" data-usuario="inicial">·</div>
-                <div>
-                  <h2 class="perfil-nome" data-usuario="nome">—</h2>
-                  <span><i class="ti ti-hash" aria-hidden="true"></i> <span data-i18n="Matrícula:">Matrícula:</span> <strong style="font-weight:inherit" data-usuario="matricula">—</strong></span>
-                  <span><i class="ti ti-calendar" aria-hidden="true"></i> <span data-i18n="Data de nascimento">Data de nascimento</span> · —</span>
-                  <span><i class="ti ti-mail" aria-hidden="true"></i> <span data-i18n="E-mail:">E-mail:</span> <strong style="font-weight:inherit" data-usuario="email">—</strong></span>
-                </div>
-              </div>
-              <div class="card perfil-lateral">
-                <p class="perfil-lateral-titulo"><i class="ti ti-chalkboard" aria-hidden="true"></i> <span data-i18n="Área">Área</span></p>
-                <p class="perfil-lateral-destaque" data-i18n="Engenharia de Software">Engenharia de Software</p>
-                <p><i class="ti ti-map-pin" aria-hidden="true"></i> <span data-i18n="UNISAL – Centro Universitário Salesiano de São Paulo">UNISAL – Centro Universitário Salesiano de São Paulo</span></p>
-                <p><i class="ti ti-clock" aria-hidden="true"></i> <span data-i18n="Desde 2019 · 20 h/semana">Desde 2019 · 20 h/semana</span></p>
-                <p><span data-i18n="Situação:">Situação:</span> <span class="badge badge-ativo" data-i18n="Ativo">Ativo</span></p>
-              </div>
-            </div>
-
-            <div class="perfil-grade">
-              <div class="card">
-                <h2 class="card-title"><i class="ti ti-user" aria-hidden="true"></i> <span data-i18n="Dados Pessoais">Dados Pessoais</span></h2>
-                <hr class="divider" />
-                <div class="perfil-campos">
-                  <div class="perfil-campo"><span class="perfil-rotulo" data-i18n="Nome completo">Nome completo</span><span class="perfil-valor" data-usuario="nome">—</span></div>
-                  <div class="perfil-campo"><span class="perfil-rotulo" data-i18n="Nome social">Nome social</span><span class="perfil-valor" data-extra="social">—</span></div>
-                  <div class="perfil-campo"><span class="perfil-rotulo" data-i18n="CPF">CPF</span><span class="perfil-valor">—</span></div>
-                  <div class="perfil-campo"><span class="perfil-rotulo" data-i18n="RG">RG</span><span class="perfil-valor">—</span></div>
-                  <div class="perfil-campo"><span class="perfil-rotulo" data-i18n="Telefone">Telefone</span><span class="perfil-valor" data-extra="telefone">—</span></div>
-                  <div class="perfil-campo"><span class="perfil-rotulo" data-i18n="E-mail alternativo">E-mail alternativo</span><span class="perfil-valor" data-extra="email2">—</span></div>
-                  <div class="perfil-campo"><span class="perfil-rotulo" data-i18n="Endereço">Endereço</span><span class="perfil-valor" data-extra="endereco">—</span></div>
-                </div>
-                <a class="btn btn-outline perfil-botao" href="perfil-editar.html"><i class="ti ti-edit" aria-hidden="true"></i> <span data-i18n="Editar dados pessoais">Editar dados pessoais</span></a>
-              </div>
-              <div class="card">
-                <h2 class="card-title"><i class="ti ti-briefcase" aria-hidden="true"></i> <span data-i18n="Dados Profissionais">Dados Profissionais</span></h2>
-                <hr class="divider" />
-                <div class="perfil-campos">
-                  <div class="perfil-campo"><span class="perfil-rotulo" data-i18n="Disciplinas">Disciplinas</span><span class="perfil-valor" data-i18n="Programação Web · Banco de Dados">Programação Web · Banco de Dados</span></div>
-                  <div class="perfil-campo"><span class="perfil-rotulo" data-i18n="Situação">Situação</span><span class="perfil-valor"><span class="badge badge-ativo" data-i18n="Ativo">Ativo</span></span></div>
-                  <div class="perfil-campo"><span class="perfil-rotulo" data-i18n="Departamento">Departamento</span><span class="perfil-valor" data-i18n="Computação">Computação</span></div>
-                  <div class="perfil-campo"><span class="perfil-rotulo" data-i18n="Formação">Formação</span><span class="perfil-valor" data-i18n="Mestre em Ciência da Computação">Mestre em Ciência da Computação</span></div>
-                </div>
-                <a class="btn btn-outline perfil-botao" href="grade.html"><i class="ti ti-calendar-event" aria-hidden="true"></i> <span data-i18n="Ver grade de horários">Ver grade de horários</span></a>
-              </div>
-            </div>
-          </section>
-        </main>
+        <main class="content-area" id="conteudo"><header class="sf-intro"><div><h1 data-i18n="Meu perfil">Meu perfil</h1><p data-i18n="Confira sua identificação e mantenha os contatos atualizados.">Confira sua identificação e mantenha os contatos atualizados.</p></div><a class="btn btn-primary" href="perfil-editar.html"><i class="ti ti-pencil" aria-hidden="true"></i><span data-i18n="Editar contatos">Editar contatos</span></a></header><section class="sf-account card"><div class="sf-id"><div class="perfil-avatar" data-usuario="inicial"></div><div><small data-usuario="perfil"></small><h2 data-usuario="nome"></h2></div></div><dl class="sf-dados"><div><dt data-i18n="E-mail institucional">E-mail institucional</dt><dd data-usuario="email"></dd></div><div><dt data-i18n="Matrícula / RA">Matrícula / RA</dt><dd data-usuario="matricula"></dd></div></dl></section><section class="card sf-contacts"><h2 data-i18n="Dados de contato">Dados de contato</h2><dl class="sf-dados"><div><dt data-i18n="Nome social">Nome social</dt><dd data-extra="social"></dd></div><div><dt data-i18n="Telefone">Telefone</dt><dd data-extra="telefone"></dd></div><div><dt data-i18n="E-mail alternativo">E-mail alternativo</dt><dd data-extra="email2"></dd></div><div><dt data-i18n="Endereço">Endereço</dt><dd data-extra="endereco"></dd></div></dl></section></main>
         <footer class="footer" role="contentinfo" data-i18n="© 2026 SchoolFix — Sistema de Gestão Escolar. Todos os direitos reservados.">
           © 2026 SchoolFix — Sistema de Gestão Escolar. Todos os direitos reservados.
         </footer>

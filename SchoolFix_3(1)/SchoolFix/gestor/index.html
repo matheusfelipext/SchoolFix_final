@@ -79,14 +79,7 @@
 
         <main class="content-area" id="conteudo">
           <section class="inicio">
-            <div class="inicio-topo">
-              <div><h1 class="greeting-title" id="greeting-title" data-i18n="Olá!">Olá!</h1>
-              </div>
-              <a class="btn btn-primary" href="nova-ocorrencia.html"><i class="ti ti-plus" aria-hidden="true"></i><span data-i18n="Nova postagem">Nova postagem</span></a>
-            </div>
-            <div class="inicio-escopo">
-              <h2 class="card-title" id="escopo-inicio" data-i18n="Minha área">Minha área</h2>
-            </div>
+            <div class="sf-home"><div><p class="sf-scope" id="escopo-inicio" data-i18n="Minha área">Minha área</p><h1 data-i18n="Central de atendimento">Central de atendimento</h1><p data-i18n="Atenda primeiro os chamados com maior prioridade.">Atenda primeiro os chamados com maior prioridade.</p></div><a class="btn btn-primary" href="reclamacoes.html?status=aberto"><i class="ti ti-list" aria-hidden="true"></i><span data-i18n="Atender chamados">Atender chamados</span></a></div>
             <div class="indicadores">
               <a class="card indicador ind-total" href="reclamacoes.html">
                 <i class="ti ti-folder" aria-hidden="true"></i><span class="indicador-valor" id="kpi-total">—</span><span data-i18n="Total">Total</span>
@@ -104,7 +97,7 @@
             <div class="fila-gestao">
               <section class="card painel-lista">
                 <div class="card-title-row"><h2 class="card-title" data-i18n="Fila de atendimento">Fila de atendimento</h2>
-                  <a class="link-action" href="reclamacoes.html?status=aberto" data-i18n="Abrir fila">Abrir fila</a></div>
+                  <a class="link-action" href="reclamacoes.html" data-lista-origem="reclamacoes.html?status=aberto" data-i18n="Ver histórico">Ver histórico</a></div>
                 <ul id="tabela-recentes" class="lista-inicio"><li data-i18n="Carregando...">Carregando...</li></ul>
               </section>
               <details class="regra-prazo"><summary data-i18n="Como funciona a prioridade?">Como funciona a prioridade?</summary><p data-i18n="A prioridade mínima passa a média após 2 dias, alta após 4 e urgente após 7. Em caso de empate, o chamado mais antigo vem primeiro.">A prioridade mínima passa a média após 2 dias, alta após 4 e urgente após 7. Em caso de empate, o chamado mais antigo vem primeiro.</p></details>

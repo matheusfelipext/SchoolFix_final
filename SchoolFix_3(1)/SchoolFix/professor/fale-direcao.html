@@ -45,7 +45,7 @@
           <a class="nav-item" href="nova-reclamacao.html"><i class="ti ti-plus" aria-hidden="true"></i><span data-i18n="Nova postagem">Nova postagem</span></a>
           <p class="nav-section" data-i18n="Comunicação">Comunicação</p>
           <a class="nav-item" href="chat.html"><i class="ti ti-message-2" aria-hidden="true"></i><span data-i18n="Chat Geral">Chat Geral</span></a>
-          <a aria-current="page" class="nav-item active" href="fale-direcao.html"><i class="ti ti-mail" aria-hidden="true"></i><span data-i18n="Fale com a Direção">Fale com a Direção</span></a>
+          <a aria-current="page" class="nav-item active" href="fale-direcao.html"><i class="ti ti-mail" aria-hidden="true"></i><span data-i18n="Mensagens privadas">Mensagens privadas</span></a>
           <p class="nav-section" data-i18n="Minha conta">Minha conta</p>
           <a class="nav-item" href="grade.html"><i class="ti ti-calendar-event" aria-hidden="true"></i><span data-i18n="Grade de aulas">Grade de aulas</span></a>
           <a class="nav-item" href="perfil.html"><i class="ti ti-user" aria-hidden="true"></i><span data-i18n="Perfil">Perfil</span></a>
@@ -78,19 +78,16 @@
         </header>
 
         <main class="content-area" id="conteudo">
-          <h1 class="visualmente-oculto" data-i18n="Fale com a Direção">Fale com a Direção</h1>
+          <h1 class="sf-page-title" data-i18n="Mensagens privadas">Mensagens privadas</h1>
           <section class="view active" id="view-fale-direcao">
-            <div class="chat-layout">
+            <div id="fd-escolha" class="sf-recipient" hidden><label for="fd-conversa" data-i18n="Escolher conversa">Escolher conversa</label><select id="fd-conversa"></select></div><div class="chat-layout sf-private">
+
               <section class="chat-col">
-                <div class="chat-col-header"><h3><span data-i18n="Fale com a Direção">Fale com a Direção</span> <i class="ti ti-lock" aria-hidden="true"></i></h3><p data-i18n="Canal confidencial com a diretoria">Canal confidencial com a diretoria</p></div>
-                <div class="conv-list" id="fd-contatos"><div class="notif-vazio" data-i18n="Carregando...">Carregando...</div></div>
-              </section>
-              <section class="chat-col">
-                <div class="chat-col-header"><h3 id="fd-titulo" data-i18n="Direção">Direção</h3><p id="fd-sub" data-i18n="Mensagem direta">Mensagem direta</p></div>
-                <div class="chat-messages" id="fd-mensagens"><p class="td-vazio" data-i18n="Carregando...">Carregando...</p></div>
+                <div class="chat-col-header"><h2 id="fd-titulo" data-i18n="Direção">Direção</h2><p id="fd-sub" data-i18n="Mensagem direta">Mensagem direta</p></div>
+                <div role="log" aria-live="polite" aria-relevant="additions" class="chat-messages" id="fd-mensagens"><p class="td-vazio" data-i18n="Carregando...">Carregando...</p></div>
                 <div class="chat-input-bar">
                   <input id="fd-input" placeholder="Digite sua mensagem..." aria-label="Mensagem para a direção" disabled  data-i18n-placeholder="Digite sua mensagem..." data-i18n-aria-label="Mensagem para a direção"/>
-                  <button type="button" class="send-btn" id="fd-enviar" title="Enviar" disabled data-i18n-title="Enviar"><i class="ti ti-send" aria-hidden="true"></i></button>
+                  <button type="button" class="send-btn" id="fd-enviar" title="Enviar" disabled data-i18n-title="Enviar"><i class="ti ti-send" aria-hidden="true"></i><span data-i18n="Enviar">Enviar</span></button>
                 </div>
               </section>
             </div>

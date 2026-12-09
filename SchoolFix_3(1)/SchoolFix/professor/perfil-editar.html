@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="description" content="SchoolFix — sistema de gestão de ocorrências escolares"  data-i18n-content="SchoolFix — sistema de gestão de ocorrências escolares"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title data-i18n="SchoolFix — Editar dados pessoais · Portal do Professor">SchoolFix — Editar dados pessoais · Portal do Professor</title>
+    <title data-i18n="SchoolFix — Editar contatos · Portal do Professor">SchoolFix — Editar contatos · Portal do Professor</title>
     <link rel="stylesheet" href="../recursos/icones/tabler-icons.min.css" />
     <link rel="stylesheet" href="../css/fontes.css" />
     <link rel="stylesheet" href="../css/style.css" />
@@ -45,7 +45,7 @@
           <a class="nav-item" href="nova-reclamacao.html"><i class="ti ti-plus" aria-hidden="true"></i><span data-i18n="Nova postagem">Nova postagem</span></a>
           <p class="nav-section" data-i18n="Comunicação">Comunicação</p>
           <a class="nav-item" href="chat.html"><i class="ti ti-message-2" aria-hidden="true"></i><span data-i18n="Chat Geral">Chat Geral</span></a>
-          <a class="nav-item" href="fale-direcao.html"><i class="ti ti-mail" aria-hidden="true"></i><span data-i18n="Fale com a Direção">Fale com a Direção</span></a>
+          <a class="nav-item" href="fale-direcao.html"><i class="ti ti-mail" aria-hidden="true"></i><span data-i18n="Mensagens privadas">Mensagens privadas</span></a>
           <p class="nav-section" data-i18n="Minha conta">Minha conta</p>
           <a class="nav-item" href="grade.html"><i class="ti ti-calendar-event" aria-hidden="true"></i><span data-i18n="Grade de aulas">Grade de aulas</span></a>
           <a aria-current="page" class="nav-item active" href="perfil.html"><i class="ti ti-user" aria-hidden="true"></i><span data-i18n="Perfil">Perfil</span></a>
@@ -79,14 +79,11 @@
 
         <main class="content-area" id="conteudo">
           <section class="view active">
-            <h1 class="page-title" style="margin-bottom: 4px" data-i18n="Editar dados pessoais">Editar dados pessoais</h1>
+            <h1 class="page-title" style="margin-bottom: 4px" data-i18n="Editar contatos">Editar contatos</h1>
             <p class="greeting-sub" data-i18n="Altere seus dados de contato. Nome, matrícula e dados acadêmicos só podem ser alterados pela secretaria.">Altere seus dados de contato. Nome, matrícula e dados acadêmicos só podem ser alterados pela secretaria.</p>
             <form class="card formulario-perfil" id="form-perfil" style="max-width: 720px">
               <div class="form-grid-2">
-                <div class="form-group"><label class="form-label" for="nome" data-i18n="Nome completo">Nome completo</label><input class="form-control" id="nome" disabled /></div>
                 <div class="form-group"><label class="form-label" for="social" data-i18n="Nome social">Nome social</label><input class="form-control" id="social" /></div>
-                <div class="form-group"><label class="form-label" for="matricula" data-i18n="Matrícula / RA">Matrícula / RA</label><input class="form-control" id="matricula" disabled /></div>
-                <div class="form-group"><label class="form-label" for="email" data-i18n="E-mail institucional">E-mail institucional</label><input class="form-control" id="email" type="email" disabled /></div>
                 <div class="form-group"><label class="form-label" for="telefone" data-i18n="Telefone">Telefone</label><input class="form-control" id="telefone" type="tel" /></div>
                 <div class="form-group"><label class="form-label" for="email2" data-i18n="E-mail alternativo">E-mail alternativo</label><input class="form-control" id="email2" type="email" placeholder="opcional"  data-i18n-placeholder="opcional"/></div>
                 <div class="form-group" style="grid-column: 1 / -1"><label class="form-label" for="endereco" data-i18n="Endereço">Endereço</label><input class="form-control" id="endereco" /></div>

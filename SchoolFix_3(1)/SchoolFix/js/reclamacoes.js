@@ -19,6 +19,7 @@ const campo = id => document.getElementById(id);
 const normalizarBusca = texto => texto.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
 document.addEventListener("DOMContentLoaded", async () => {
+  campo("filtros-avancados").open = !matchMedia("(max-width: 768px)").matches;
   configurarFiltros();
   configurarAcoesDetalhe();
   try {
@@ -52,6 +53,7 @@ function restaurarVista() {
   filtroStatus = campo("filtros-status").value;
   selecionarTipo(["reclamacao", "sugestao"].includes(query.get("tipo")) ? query.get("tipo") : "");
   campo("busca-reclamacoes").value = query.get("busca") || "";
+  if (query.has("status") || query.has("tipo") || query.has("escopo")) campo("filtros-avancados").open = true;
   pagina = Math.max(1, parseInt(query.get("pagina"), 10) || 1);
   const id = query.get("id");
   if (id) abrirDetalhes(id);
@@ -98,6 +100,8 @@ function renderizarTabela() {
   const termo = normalizarBusca(campo("busca-reclamacoes").value).replace(/^#/, "");
   const escopo = campo("escopo").value;
 
+  const ativos = [filtroStatus, filtroTipo, escopo].filter(Boolean).length;
+  campo("filtros-ativos").textContent = ativos ? t("{n} em uso", {n:ativos}) : "";
   const filtradas = filtrarEscopo(lista, escopo).filter((c) => {
     const okStatus = filtroStatus === "aberto" ? c.status !== "resolvido" : !filtroStatus || c.status === filtroStatus;
     const texto = normalizarBusca(`${c.titulo} ${c.autor_nome || ""} ${c.protocolo} ${t(c.categoria)} ${rotuloTipo(c)}`);
@@ -221,6 +225,7 @@ async function abrirDetalhes(id) {
     const autor = c.anonimo ? t("Anônimo") : (c.autor_nome || "—");
     set("detalhe-meta", t("Por {autor} • {categoria} • Área: {area} • {data}", {autor, categoria: t(c.categoria), area: t(c.area || "—"), data: formatarData(c.criado_em, true)}));
     set("detalhe-descricao", c.descricao);
+    I18n.marcar(campo("orientacao-status"), {pendente:"Aguardando a primeira análise da equipe.",em_analise:"O chamado está em atendimento. Veja as respostas abaixo.",resolvido:"O atendimento foi encerrado. As respostas continuam disponíveis abaixo."}[c.status]);
     const selStatus = document.getElementById("detalhe-status");
     if (selStatus) selStatus.value = c.status;
     const badgeAtual = document.getElementById("detalhe-badge-status");   // "Status atual" (aluno/professor)

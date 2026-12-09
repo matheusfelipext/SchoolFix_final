@@ -21,11 +21,14 @@ async function carregarCanais() {
   try {
     const canais = await apiFetch("/api/canais");
     if (!canais.length) { box.innerHTML = '<div class="notif-vazio" data-i18n="Nenhum canal disponível.">Nenhum canal disponível.</div>'; return; }
+    const seletor = document.getElementById("canal-mobile");
+    seletor.replaceChildren(...canais.map(c => new Option("# " + t(c.nome), c.id)));
+    seletor.onchange = () => { const c = canais.find(x => x.id === seletor.value); if (c) selecionarCanal(c.id,t(c.nome),t(c.descricao || "")); };
     box.innerHTML = canais.map((c) => `
-      <div class="channel-item" data-id="${c.id}" data-nome="${escapeHtml(t(c.nome))}" data-desc="${escapeHtml(t(c.descricao || ""))}">
+      <button type="button" class="channel-item" data-id="${c.id}" data-nome="${escapeHtml(t(c.nome))}" data-desc="${escapeHtml(t(c.descricao || ""))}">
         <strong># ${escapeHtml(t(c.nome))} ${c.privado ? '<i class="ti ti-lock" title="Privado" data-i18n-title="Privado"></i>' : ""}</strong>
         <p>${escapeHtml(t(c.descricao || ""))}</p>
-      </div>`).join("");
+      </button>`).join("");
     box.querySelectorAll(".channel-item").forEach((el) =>
       el.addEventListener("click", () => selecionarCanal(el.dataset.id, el.dataset.nome, el.dataset.desc)));
     selecionarCanal(canais[0].id, t(canais[0].nome), t(canais[0].descricao || ""));
@@ -35,9 +38,13 @@ async function carregarCanais() {
 }
 
 function selecionarCanal(id, nome, descricao) {
+  if (canalAtualId !== id) document.getElementById("chat-input").value = "";
+  document.getElementById("canal-mobile").value = id;
   canalAtualId = id;
   ultimaMensagemEm = null;
   document.querySelectorAll(".channel-item").forEach((el) => el.classList.toggle("active", el.dataset.id === id));
+  delete document.getElementById("canal-nome-atual").dataset.i18n;
+  delete document.getElementById("canal-desc-atual").dataset.i18n;
   document.getElementById("canal-nome-atual").textContent = `# ${nome}`;
   document.getElementById("canal-desc-atual").textContent = descricao || "";
   document.getElementById("chat-input").disabled = false;

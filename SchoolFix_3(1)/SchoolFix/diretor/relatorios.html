@@ -92,6 +92,36 @@
               <button class="btn btn-primary" id="btn-exportar" title="Formato definido em Configurações" data-i18n-title="Formato definido em Configurações"><i class="ti ti-download" aria-hidden="true"></i> <span data-i18n="Exportar">Exportar</span></button>
             </div>
 
+            <!-- Cards Informativos (KPIs) -->
+            <div class="stats-row">
+              <div class="card stat-card">
+                <div class="stat-label" data-i18n="Total de Chamados">Total de Chamados</div>
+                <div class="stat-value" id="stat-total">—</div>
+                <div class="stat-note" data-i18n="Desde o início do sistema">Desde o início do sistema</div>
+              </div>
+              <div class="card stat-card">
+                <div class="stat-label" data-i18n="Taxa de Resolução">Taxa de Resolução</div>
+                <div class="stat-value" id="stat-taxa">—</div>
+                <div class="stat-note" id="stat-taxa-nota">&nbsp;</div>
+              </div>
+              <div class="card stat-card">
+                <div class="stat-label" data-i18n="Categoria Mais Frequente">Categoria Mais Frequente</div>
+                <div
+                  class="stat-value"
+                  id="stat-categoria"
+                  style="font-size: 20px"
+                >
+                  —
+                </div>
+                <div class="stat-note" id="stat-categoria-nota">&nbsp;</div>
+              </div>
+              <div class="card stat-card">
+                <div class="stat-label" data-i18n="Chamados Urgentes">Chamados Urgentes</div>
+                <div class="stat-value" id="stat-urgentes">—</div>
+                <div class="stat-note" data-i18n="Prioridade máxima em aberto">Prioridade máxima em aberto</div>
+              </div>
+            </div>
+
             <!-- Gráficos Dinâmicos -->
             <div
               class="reports-charts">
@@ -122,36 +152,7 @@
               </div>
             </div>
 
-            <!-- Cards Informativos (KPIs) -->
-            <div class="stats-row">
-              <div class="card stat-card">
-                <div class="stat-label" data-i18n="Total de Chamados">Total de Chamados</div>
-                <div class="stat-value" id="stat-total">—</div>
-                <div class="stat-note" data-i18n="Desde o início do sistema">Desde o início do sistema</div>
-              </div>
-              <div class="card stat-card">
-                <div class="stat-label" data-i18n="Taxa de Resolução">Taxa de Resolução</div>
-                <div class="stat-value" id="stat-taxa">—</div>
-                <div class="stat-note" id="stat-taxa-nota">&nbsp;</div>
-              </div>
-              <div class="card stat-card">
-                <div class="stat-label" data-i18n="Categoria Mais Frequente">Categoria Mais Frequente</div>
-                <div
-                  class="stat-value"
-                  id="stat-categoria"
-                  style="font-size: 20px"
-                >
-                  —
-                </div>
-                <div class="stat-note" id="stat-categoria-nota">&nbsp;</div>
-              </div>
-              <div class="card stat-card">
-                <div class="stat-label" data-i18n="Chamados Urgentes">Chamados Urgentes</div>
-                <div class="stat-value" id="stat-urgentes">—</div>
-                <div class="stat-note" data-i18n="Prioridade máxima em aberto">Prioridade máxima em aberto</div>
-              </div>
-            </div>
-          </section>
+            </section>
         </main>
 
         <footer class="footer" role="contentinfo" data-i18n="© 2026 SchoolFix — Sistema de Gestão Escolar. Todos os direitos reservados.">
