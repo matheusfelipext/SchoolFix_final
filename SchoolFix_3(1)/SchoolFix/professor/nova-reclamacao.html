@@ -50,6 +50,7 @@
           <a class="nav-item" href="grade.html"><i class="ti ti-calendar-event" aria-hidden="true"></i><span data-i18n="Grade de aulas">Grade de aulas</span></a>
           <a class="nav-item" href="perfil.html"><i class="ti ti-user" aria-hidden="true"></i><span data-i18n="Perfil">Perfil</span></a>
           <a class="nav-item" href="configuracao.html"><i class="ti ti-settings" aria-hidden="true"></i><span data-i18n="Configurações">Configurações</span></a>
+          <a class="nav-item" href="ajuda.html"><i class="ti ti-help" aria-hidden="true"></i><span data-i18n="Ajuda">Ajuda</span></a>
         </nav>
       </aside>
 
@@ -81,7 +82,12 @@
           <div class="card formulario-ocorrencia">
             <div class="form-header"><div class="sf-eyebrow" data-i18n="Mural">Mural</div><h1 data-i18n="Nova postagem">Nova postagem</h1>
               <p data-i18n="O texto e a imagem ficarão visíveis no mural da escola.">O texto e a imagem ficarão visíveis no mural da escola.</p>
-              <a class="link-action" href="fale-direcao.html"><i class="ti ti-lock" aria-hidden="true"></i><span data-i18n="Enviar mensagem privada">Enviar mensagem privada</span></a></div>
+              <details class="ajuda-contextual">
+                <summary data-i18n="Quem pode ver esta postagem?">Quem pode ver esta postagem?</summary>
+                <p data-i18n="Alunos, professores, coordenação e direção podem ver o texto e a foto no mural. Cada gestor vê as postagens da sua área. Ocultar seu nome não esconde o que aparece na foto ou no texto.">Alunos, professores, coordenação e direção podem ver o texto e a foto no mural. Cada gestor vê as postagens da sua área. Ocultar seu nome não esconde o que aparece na foto ou no texto.</p>
+                <p data-i18n="Nesta demonstração, as postagens aparecem apenas nos perfis usados neste navegador.">Nesta demonstração, as postagens aparecem apenas nos perfis usados neste navegador.</p>
+                <a class="link-action" href="fale-direcao.html"><i class="ti ti-lock" aria-hidden="true"></i><span data-i18n="Abrir mensagens privadas">Abrir mensagens privadas</span></a>
+              </details></div>
             <form id="form-nova-ocorrencia"><p id="rascunho-aviso" class="sf-rascunho" role="status" hidden></p>
               <div class="form-group">
                 <label class="form-label" for="oc-tipo" data-i18n="Tipo de postagem">Tipo de postagem</label>

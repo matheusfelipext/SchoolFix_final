@@ -118,3 +118,23 @@ body.login-page {background:var(--bg-page);}
 .sf-filtrar .filtros-linha {grid-template-columns:repeat(2,minmax(0,1fr));}
 .mural-filtros > .filtro-campo,.sf-filtrar {max-width:800px;}
 @media(max-width:430px){.sf-filtrar .filtros-linha{grid-template-columns:1fr;}}
+
+/* Central de ajuda e aviso de visibilidade antes da postagem */
+.ajuda-pagina { width:100%; max-width:52rem; margin-inline:auto; overflow-wrap:anywhere; }
+.ajuda-pagina header { margin-bottom:1.75rem; }
+.ajuda-pagina h1 { color:var(--text-primary); font-size:clamp(1.6rem,3vw,2.25rem); margin:0 0 .4rem; }
+.ajuda-pagina header p, .ajuda-pergunta p, .ajuda-contextual p { color:var(--text-secondary); line-height:1.65; }
+.ajuda-pagina section + section { margin-top:1.75rem; }
+.ajuda-pagina h2 { font-size:1.15rem; margin:0 0 .65rem; }
+.ajuda-pergunta { color:var(--text-primary); background:var(--bg-card); border:1px solid var(--border-input); border-radius:.75rem; margin-bottom:.5rem; }
+.ajuda-pergunta summary, .ajuda-contextual summary { cursor:pointer; font-weight:650; min-height:44px; align-content:center; }
+.ajuda-pergunta summary { padding:.85rem 1rem; border-radius:inherit; line-height:1.45; }
+.ajuda-pergunta summary::marker, .ajuda-contextual summary::marker { color:var(--primary); }
+.ajuda-pergunta summary:hover { background:var(--bg-hover); }
+.ajuda-pergunta p { margin:0 1rem; max-width:70ch; }
+.ajuda-pergunta .link-action, .ajuda-contextual .link-action { display:inline-flex; gap:.35em; align-items:center; min-height:44px; max-width:100%; font-weight:650; color:var(--primary); text-decoration:underline; text-underline-offset:.2em; }
+.ajuda-pergunta .link-action { margin:.2rem 1rem .45rem; max-width:calc(100% - 2rem); }
+.ajuda-contextual { margin-top:.45rem; padding:0 .85rem; border-inline-start:3px solid var(--primary); background:var(--primary-light-bg); color:var(--text-primary); border-radius:.25rem; }
+.ajuda-contextual summary { padding:.55rem 0; text-decoration:underline; text-underline-offset:.2em; }
+.form-header .ajuda-contextual p { margin:.1rem 0; }
+.form-header .ajuda-contextual .link-action { margin:0 0 .25rem; }
