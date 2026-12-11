@@ -6,7 +6,7 @@
       "grupo": "Postagens e conversas",
       "perfis": "todos",
       "pergunta": "Como envio uma reclamação ou sugestão com foto?",
-      "resposta": "Em Nova postagem, escolha Reclamação ou Sugestão. Preencha o título, a categoria, a prioridade e a descrição. Selecione uma foto de até 2 MB, confira a prévia e escolha Publicar.",
+      "resposta": "Em Nova postagem, escolha Reclamação ou Sugestão. Escreva o título e a descrição. Depois, escolha a categoria e a prioridade. Selecione uma foto de até 2 MB, confira a prévia e escolha Publicar.",
       "acao": "Criar uma postagem",
       "destino": "criar"
     },
@@ -15,7 +15,7 @@
       "grupo": "Postagens e conversas",
       "perfis": "todos",
       "pergunta": "Onde vejo se a escola respondeu à minha postagem?",
-      "resposta": "Abra suas postagens, encontre o título e escolha Ver detalhes. O status mostra o andamento. Em Histórico de Respostas você pode ler o retorno da escola.",
+      "resposta": "Abra suas postagens, selecione o título que deseja acompanhar. O status mostra o andamento. Em Histórico de Respostas você pode ler o retorno da escola.",
       "acao": "Ver minhas postagens",
       "destino": "minhas"
     },
@@ -52,7 +52,7 @@
         "diretor"
       ],
       "pergunta": "Como respondo a um chamado e altero o status?",
-      "resposta": "No mural, escolha Ver detalhes. Escreva em Resposta oficial e use Enviar Resposta. Para mudar o andamento, selecione o novo status e confirme em Atualizar Status. São duas ações independentes.",
+      "resposta": "No mural, selecione o título da postagem. Escreva em Resposta oficial e use Enviar Resposta. Para mudar o andamento, selecione o novo status e confirme em Atualizar Status. São duas ações independentes.",
       "acao": "Abrir chamados em andamento",
       "destino": "abertos"
     },

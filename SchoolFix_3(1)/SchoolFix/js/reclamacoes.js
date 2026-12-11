@@ -14,18 +14,17 @@ let filtroStatus = "";
 let filtroTipo = "";
 let pagina = 1;            // página atual
 const POR_PAGINA = 10;     // itens por página
-const colunasTabela = () => 7;
+const colunasTabela = () => 4;
 const campo = id => document.getElementById(id);
 const normalizarBusca = texto => texto.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
 document.addEventListener("DOMContentLoaded", async () => {
-  campo("filtros-avancados").open = !matchMedia("(max-width: 768px)").matches;
   configurarFiltros();
   configurarAcoesDetalhe();
   try {
     lista = await apiFetch("/api/chamados");
   } catch (e) {
-    campo("tabela-reclamacoes").innerHTML = linhaVazia(7, e.message);
+    campo("tabela-reclamacoes").innerHTML = linhaVazia(colunasTabela(), e.message);
     return;
   }
   acompanharPrazos(lista, atualizarPrazos);
@@ -100,6 +99,9 @@ function renderizarTabela() {
   const termo = normalizarBusca(campo("busca-reclamacoes").value).replace(/^#/, "");
   const escopo = campo("escopo").value;
 
+  const titulo = campo("titulo-mural");
+  const padrao = getUsuario()?.perfil === "gestor" ? "Mural da área" : "Mural da escola";
+  I18n.marcar(titulo, escopo === "minhas" ? "Minhas postagens" : filtroStatus === "aberto" ? "Postagens em aberto" : padrao);
   const ativos = [filtroStatus, filtroTipo, escopo].filter(Boolean).length;
   campo("filtros-ativos").textContent = ativos ? t("{n} em uso", {n:ativos}) : "";
   const filtradas = filtrarEscopo(lista, escopo).filter((c) => {
@@ -133,20 +135,21 @@ function renderizarTabela() {
     : "";
   if (!visiveis.length) { tbody.innerHTML = linhaVazia(colunasTabela(), vazio); return; }
 
-  tbody.innerHTML = visiveis.map((c) => `
-    <tr class="${c.id === selecionadoId ? "linha-selecionada" : ""}">
-      <td><strong>${escapeHtml(c.titulo)}</strong><br><small class="text-muted">#${escapeHtml(c.protocolo)} · ${rotuloTipo(c)}</small>${c.tem_imagem ? '<br><span class="badge-anexo"><i class="ti ti-photo" aria-hidden="true"></i> <span data-i18n="Imagem anexada">Imagem anexada</span></span>' : ""}</td>
-      <td data-rotulo="${t("Categoria")}">${escapeHtml(t(c.categoria))}</td>
-      <td data-rotulo="${t("Prioridade")}">${badgePrioridade(c.prioridade)}</td>
-      <td data-rotulo="${t("Autor")}">${escapeHtml(c.anonimo ? t("Anônimo") : c.autor_nome || "—")}</td>
+  tbody.innerHTML = visiveis.map(c => {
+    const destino = new URL(location.href);
+    destino.searchParams.set("id", c.id);
+    const dias = c.dias_aberto;
+    const espera = dias == null ? t("Encerrado") : dias === 0 ? t("Menos de 1 dia") : dias === 1 ? t("1 dia") : t("{n} dias", {n:dias});
+    const foto = c.tem_imagem ? '<span class="mural-foto"><i class="ti ti-photo" aria-hidden="true"></i><span data-i18n="Imagem anexada">' + t("Imagem anexada") + '</span></span>' : "";
+    return `<tr>
+      <th scope="row" class="postagem-identidade"><a class="abrir-postagem" href="${escapeHtml(destino.pathname + destino.search)}" data-detalhe="${escapeHtml(c.id)}">${escapeHtml(c.titulo)} <i class="ti ti-chevron-right" aria-hidden="true"></i></a>
+        <small>${rotuloTipo(c)} · ${escapeHtml(t(c.categoria))} ${foto}</small></th>
       <td data-rotulo="${t("Status")}">${badgeStatus(c.status)}</td>
-      <td data-rotulo="${t("Data")}">${formatarData(c.criado_em)}${tempoAberto(c) ? `<small class="tempo-aberto">${tempoAberto(c)}</small>` : ""}</td>
-      <td style="text-align:center">
-        <button type="button" class="btn-tbl btn-tbl-edit" data-detalhe="${escapeHtml(c.id)}" aria-label="${escapeHtml(t("Ver detalhes de {titulo}", {titulo:c.titulo}))}" title="Ver detalhes" data-i18n-title="Ver detalhes">
-          <i class="ti ti-eye"></i> <span data-i18n="Ver detalhes">Ver detalhes</span>
-        </button>
-      </td>
-    </tr>`).join("");
+      <td data-rotulo="${t("Prioridade")}">${badgePrioridade(c.prioridade)}</td>
+      <td data-rotulo="${t("Tempo em aberto")}">${espera}</td>
+    </tr>`;
+  }).join("");
+
 }
 
 /* Desenha os botões ‹ 1 2 3 › no rodapé da tabela e liga o clique */
@@ -189,7 +192,8 @@ function configurarFiltros() {
   });
   campo("tabela-reclamacoes").addEventListener("click", e => {
     const botao = e.target.closest("[data-detalhe]");
-    if (!botao) return;
+    if (!botao || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
     const url = new URL(location.href);
     url.searchParams.set("id", botao.dataset.detalhe);
     history.pushState({ abertoNoMural: true }, "", url);
@@ -223,7 +227,10 @@ async function abrirDetalhes(id) {
     exibirPrazo(c);
     set("detalhe-titulo", c.titulo);
     const autor = c.anonimo ? t("Anônimo") : (c.autor_nome || "—");
-    set("detalhe-meta", t("Por {autor} • {categoria} • Área: {area} • {data}", {autor, categoria: t(c.categoria), area: t(c.area || "—"), data: formatarData(c.criado_em, true)}));
+    set("ficha-autor", autor);
+    set("ficha-data", formatarData(c.criado_em, true));
+    set("ficha-categoria", t(c.categoria));
+    set("ficha-area", t(c.area || "—"));
     set("detalhe-descricao", c.descricao);
     I18n.marcar(campo("orientacao-status"), {pendente:"Aguardando a primeira análise da equipe.",em_analise:"O chamado está em atendimento. Veja as respostas abaixo.",resolvido:"O atendimento foi encerrado. As respostas continuam disponíveis abaixo."}[c.status]);
     const selStatus = document.getElementById("detalhe-status");
@@ -243,6 +250,7 @@ async function abrirDetalhes(id) {
     campo("mural").hidden = true;
     painel.hidden = false;
     if (novo) {
+      painel.querySelector(".ficha-dados").open = false;
       if (campo("texto-resposta")) campo("texto-resposta").value = "";
       painel.focus({preventScroll: true});
       window.scrollTo(0, 0);

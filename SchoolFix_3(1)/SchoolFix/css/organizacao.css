@@ -1,0 +1,56 @@
+/* Ordem de leitura do acompanhamento, do mural e do atendimento. */
+.inicio, #mural, #view-relatorios { max-width: 72rem; margin-inline: auto; }
+.inicio-cabecalho { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin:0 0 1.5rem; }
+.inicio-cabecalho h1 { margin:0 0 .35rem; font-size:clamp(1.6rem,2.8vw,2.1rem); line-height:1.2; }
+.inicio-cabecalho p { max-width:66ch; margin:0; color:var(--text-secondary); }
+.inicio-cabecalho .escopo-pagina, .escopo-pagina { margin:0 0 .45rem; color:var(--primary); font-size:.8rem; font-weight:650; }
+.inicio-cabecalho .btn { flex-shrink:0; min-height:44px; }
+.inicio .card-title-row { align-items:center; flex-wrap:wrap; }
+.inicio .postagem-recente strong { text-decoration: underline; text-underline-offset:.18em; text-decoration-color:var(--border-input); }
+.inicio .postagem-recente:hover strong { text-decoration-color:currentColor; }
+.resumo-inicio, .ficha-dados { margin:.75rem 0; border:1px solid var(--border); border-radius:.65rem; background:var(--bg-card); }
+.resumo-inicio summary, .ficha-dados summary { padding:.8rem 1rem; line-height:1.45; min-height:44px; cursor:pointer; color:var(--primary); font-weight:650; }
+.inicio .resumo-inicio .indicadores { margin:.15rem 1rem 1rem; }
+.mural-lista .postagem-identidade { text-align:start; font-weight:400; letter-spacing:normal; text-transform:none; background:transparent; color:var(--text-primary); }
+.abrir-postagem { display:inline-block; padding:.55rem 0; max-width:100%; line-height:1.45; font-size:1rem; font-weight:650; color:var(--primary); text-decoration:underline; text-underline-offset:.18em; overflow-wrap:anywhere; }
+.abrir-postagem i { font-size:.8em; }
+.postagem-identidade small { display:block; font-size:.8rem; color:var(--text-secondary); }
+.mural-foto { display:inline-flex; align-items:center; gap:.2rem; margin-inline-start:.5rem; }
+.mural-lista tbody th { border-bottom:1px solid var(--border); padding:.6rem 1rem; }
+.mural-lista tbody tr:last-child th { border-bottom:0; }
+.mural-lista td:last-child { white-space:normal; }
+.mural-filtros .filtros-linha { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.mural-filtros .filtros-linha label:first-child { grid-column:auto; }
+.ficha-secao { font-size:1.1rem; margin:1.5rem 0 .65rem; line-height:1.4; color:var(--text-primary); }
+.ficha-andamento { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); align-items:stretch; gap:1rem; margin:1rem 0; }
+.ficha-andamento .sf-status { margin:0; }
+.ficha-prioridade { padding:.8rem; background:var(--bg-hover); border:1px solid var(--border); border-radius:.6rem; }
+.ficha-prioridade .section-label { margin:0 0 .3rem; }
+.ficha-dados dl { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:0; padding:.2rem 1rem 1rem; }
+.ficha-dados dt { font-size:.8rem; color:var(--text-secondary); }
+.ficha-dados dd { margin:.2rem 0 0; font-weight:600; overflow-wrap:anywhere; }
+.ficha-acao { border-top:1px solid var(--border); padding:1rem 0 .3rem; }
+.ficha-acao .section-label { margin:0 0 .4rem; }
+.grupo-postagem { margin:0 0 1.4rem; padding:0; min-inline-size:0; border:none; }
+.grupo-postagem legend { float:left; width:100%; font-weight:700; font-size:1.08rem; margin:0 0 .9rem; padding:1rem 0 0; border-top:1px solid var(--border); }
+.grupo-postagem > legend + * { clear:both; }
+.grupo-postagem:first-of-type legend { padding-top:0; border-top:0; }
+.grupo-postagem .form-group:last-child { margin-bottom:0; }
+.grupo-postagem .form-grid-2 { margin-block:0 .75rem; }
+@media (max-width:768px) {
+ .inicio-cabecalho { display:block; margin-bottom:1rem; }
+ .inicio-cabecalho .btn { margin-top:.85rem; }
+ #tabela-reclamacoes th.postagem-identidade { display:block; border:0; padding:.1rem .3rem .5rem; }
+ .abrir-postagem { min-height:44px; }
+ .ficha-andamento { grid-template-columns:1fr; gap:.5rem; }
+ .ficha-dados dl { grid-template-columns:1fr; }
+ .inicio .resumo-inicio .indicadores { margin:.2rem .6rem .6rem; }
+}
+@media (max-width:480px) {
+ .grupo-postagem .form-grid-2, .mural-filtros .filtros-linha { grid-template-columns:1fr; }
+ .inicio-cabecalho .btn { width:100%; }
+}
+@media (min-width:1100px) {
+ #view-relatorios .stats-row { grid-template-columns:repeat(4,minmax(0,1fr)); gap:1rem; }
+}
+#view-relatorios .reports-charts { margin-top:.6rem; }

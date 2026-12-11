@@ -40,15 +40,14 @@
         </div>
         <nav class="nav-items" aria-label="Menu principal" data-i18n-aria-label="Menu principal">
           <a class="nav-item" href="index.html"><i class="ti ti-home" aria-hidden="true"></i><span data-i18n="Início">Início</span></a>
-          <p class="nav-section" data-i18n="Postagens">Postagens</p>
+          <p class="nav-section" data-i18n="Gestão da área">Gestão da área</p>
           <a class="nav-item" href="reclamacoes.html"><i class="ti ti-list" aria-hidden="true"></i><span data-i18n="Mural da área">Mural da área</span></a>
           <a aria-current="page" class="nav-item active" href="nova-ocorrencia.html"><i class="ti ti-plus" aria-hidden="true"></i><span data-i18n="Nova postagem">Nova postagem</span></a>
+          <a class="nav-item" href="relatorios.html"><i class="ti ti-chart-bar" aria-hidden="true"></i><span data-i18n="Relatórios">Relatórios</span></a>
           <p class="nav-section" data-i18n="Comunicação">Comunicação</p>
           <a class="nav-item" href="chat.html"><i class="ti ti-message-2" aria-hidden="true"></i><span data-i18n="Chat Geral">Chat Geral</span></a>
           <a class="nav-item" href="mensagens.html"><i class="ti ti-mail" aria-hidden="true"></i><span data-i18n="Mensagens privadas">Mensagens privadas</span></a>
-          <p class="nav-section" data-i18n="Gestão">Gestão</p>
-          <a class="nav-item" href="relatorios.html"><i class="ti ti-chart-bar" aria-hidden="true"></i><span data-i18n="Relatórios">Relatórios</span></a>
-          <p class="nav-section" data-i18n="Minha conta">Minha conta</p>
+          <p class="nav-section" data-i18n="Conta e ajuda">Conta e ajuda</p>
           <a class="nav-item" href="configuracoes.html"><i class="ti ti-settings" aria-hidden="true"></i><span data-i18n="Configurações">Configurações</span></a>
           <a class="nav-item" href="ajuda.html"><i class="ti ti-help" aria-hidden="true"></i><span data-i18n="Ajuda">Ajuda</span></a>
         </nav>
@@ -89,28 +88,35 @@
                 <a class="link-action" href="mensagens.html"><i class="ti ti-lock" aria-hidden="true"></i><span data-i18n="Abrir mensagens privadas">Abrir mensagens privadas</span></a>
               </details></div>
             <form id="form-nova-ocorrencia"><p id="rascunho-aviso" class="sf-rascunho" role="status" hidden></p>
+              <fieldset class="grupo-postagem"><legend data-i18n="O que você quer publicar?">O que você quer publicar?</legend>
               <div class="form-group">
                 <label class="form-label" for="oc-tipo" data-i18n="Tipo de postagem">Tipo de postagem</label>
-                <select id="oc-tipo" name="tipo" class="form-control" required>
+                <select id="oc-tipo" aria-describedby="ajuda-tipo" name="tipo" class="form-control" required>
                   <option value="" data-i18n="Selecione o tipo">Selecione o tipo</option>
                   <option value="reclamacao" data-i18n="Reclamação">Reclamação</option>
                   <option value="sugestao" data-i18n="Sugestão">Sugestão</option>
                 </select>
+                <small class="text-muted" id="ajuda-tipo" data-i18n="Use reclamação para relatar um problema ou sugestão para propor uma melhoria.">Use reclamação para relatar um problema ou sugestão para propor uma melhoria.</small>
               </div>
               <div class="form-group"><label class="form-label" for="oc-titulo"><i class="ti ti-edit" aria-hidden="true"></i> <span data-i18n="Título">Título</span></label>
                 <input type="text" id="oc-titulo" minlength="3" class="form-control" placeholder="Ex.: Melhorias na biblioteca" required  data-i18n-placeholder="Ex.: Melhorias na biblioteca"/></div>
+              <div class="form-group"><label class="form-label" for="oc-descricao"><i class="ti ti-file-text" aria-hidden="true"></i> <span data-i18n="Descrição">Descrição</span></label>
+                <textarea id="oc-descricao" minlength="10" aria-describedby="ajuda-descricao" class="form-control" placeholder="Descreva sua reclamação ou sugestão..." required data-i18n-placeholder="Descreva sua reclamação ou sugestão..."></textarea><small id="ajuda-descricao" class="text-muted" data-i18n="Informe o local e os detalhes em pelo menos 10 caracteres.">Informe o local e os detalhes em pelo menos 10 caracteres.</small></div>
+              </fieldset>
+              <fieldset class="grupo-postagem"><legend data-i18n="Categoria e prioridade">Categoria e prioridade</legend>
               <div class="form-grid-2">
                 <div class="form-group"><label class="form-label" for="categoria" data-i18n="Categoria">Categoria</label>
                   <select id="categoria" class="form-control"><option value="Infraestrutura" data-i18n="Infraestrutura">Infraestrutura</option><option value="Limpeza" data-i18n="Limpeza">Limpeza</option><option value="Convivência" data-i18n="Convivência">Convivência</option><option value="Pedagógico" data-i18n="Pedagógico">Pedagógico</option><option value="Alimentação" data-i18n="Alimentação">Alimentação</option><option value="Segurança" data-i18n="Segurança">Segurança</option><option value="TI" data-i18n="TI">TI</option><option value="Outros" data-i18n="Outros">Outros</option></select></div>
                 <div class="form-group"><label class="form-label" for="prioridade" data-i18n="Prioridade">Prioridade</label>
                   <select id="prioridade" class="form-control"><option value="baixa" data-i18n="Baixa">Baixa</option><option value="media" selected data-i18n="Média">Média</option><option value="alta" data-i18n="Alta">Alta</option><option value="urgente" data-i18n="Urgente">Urgente</option></select></div>
               </div>
-              <div class="form-group"><label class="form-label" for="oc-descricao"><i class="ti ti-file-text" aria-hidden="true"></i> <span data-i18n="Descrição">Descrição</span></label>
-                <textarea id="oc-descricao" minlength="10" aria-describedby="ajuda-descricao" class="form-control" placeholder="Descreva sua reclamação ou sugestão..." required data-i18n-placeholder="Descreva sua reclamação ou sugestão..."></textarea><small id="ajuda-descricao" class="text-muted" data-i18n="Informe o local e os detalhes em pelo menos 10 caracteres.">Informe o local e os detalhes em pelo menos 10 caracteres.</small></div>
-              <div class="form-group form-check"><label><input type="checkbox" id="oc-anonimo" /> <span data-i18n="Ocultar meu nome no mural">Ocultar meu nome no mural</span></label></div>
+              </fieldset>
+              <fieldset class="grupo-postagem"><legend data-i18n="Foto e identificação">Foto e identificação</legend>
               <div class="form-group"><label class="form-label" for="oc-imagem"><i class="ti ti-paperclip" aria-hidden="true"></i> <span data-i18n="Imagem (opcional)">Imagem (opcional)</span></label>
                 <label class="file-upload-box" for="oc-imagem"><i class="ti ti-cloud-upload" aria-hidden="true"></i><span id="file-label"><strong data-i18n="Selecionar uma imagem">Selecionar uma imagem</strong> <span data-i18n="(máx. 2 MB)">(máx. 2 MB)</span></span><input type="file" id="oc-imagem" autocomplete="off" accept="image/*" /></label>
                 <div id="container-preview" hidden><button id="remover-imagem" type="button" class="link-action" data-i18n="Remover imagem">Remover imagem</button><img id="img-preview" alt="Prévia da imagem selecionada"  data-i18n-alt="Prévia da imagem selecionada"/></div></div>
+              <div class="form-group form-check"><label><input type="checkbox" id="oc-anonimo" /> <span data-i18n="Ocultar meu nome no mural">Ocultar meu nome no mural</span></label></div>
+              </fieldset>
               <button type="submit" class="btn btn-primary botao-publicar"><i class="ti ti-send" aria-hidden="true"></i> <span data-i18n="Publicar">Publicar</span></button>
             </form>
           </div>

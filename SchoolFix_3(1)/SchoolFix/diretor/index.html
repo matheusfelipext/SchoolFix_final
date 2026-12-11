@@ -40,16 +40,15 @@
         </div>
         <nav class="nav-items" aria-label="Menu principal" data-i18n-aria-label="Menu principal">
           <a aria-current="page" class="nav-item active" href="index.html"><i class="ti ti-home" aria-hidden="true"></i><span data-i18n="Início">Início</span></a>
-          <p class="nav-section" data-i18n="Postagens">Postagens</p>
+          <p class="nav-section" data-i18n="Gestão da escola">Gestão da escola</p>
           <a class="nav-item" href="reclamacoes.html"><i class="ti ti-list" aria-hidden="true"></i><span data-i18n="Mural da escola">Mural da escola</span></a>
           <a class="nav-item" href="nova-ocorrencia.html"><i class="ti ti-plus" aria-hidden="true"></i><span data-i18n="Nova postagem">Nova postagem</span></a>
+          <a class="nav-item" href="relatorios.html"><i class="ti ti-chart-bar" aria-hidden="true"></i><span data-i18n="Relatórios">Relatórios</span></a>
+          <a class="nav-item" href="usuarios.html"><i class="ti ti-users" aria-hidden="true"></i><span data-i18n="Usuários">Usuários</span></a>
           <p class="nav-section" data-i18n="Comunicação">Comunicação</p>
           <a class="nav-item" href="chat.html"><i class="ti ti-message-2" aria-hidden="true"></i><span data-i18n="Chat Geral">Chat Geral</span></a>
           <a class="nav-item" href="mensagens.html"><i class="ti ti-mail" aria-hidden="true"></i><span data-i18n="Mensagens privadas">Mensagens privadas</span></a>
-          <p class="nav-section" data-i18n="Gestão">Gestão</p>
-          <a class="nav-item" href="relatorios.html"><i class="ti ti-chart-bar" aria-hidden="true"></i><span data-i18n="Relatórios">Relatórios</span></a>
-          <a class="nav-item" href="usuarios.html"><i class="ti ti-users" aria-hidden="true"></i><span data-i18n="Usuários">Usuários</span></a>
-          <p class="nav-section" data-i18n="Minha conta">Minha conta</p>
+          <p class="nav-section" data-i18n="Conta e ajuda">Conta e ajuda</p>
           <a class="nav-item" href="configuracoes.html"><i class="ti ti-settings" aria-hidden="true"></i><span data-i18n="Configurações">Configurações</span></a>
           <a class="nav-item" href="ajuda.html"><i class="ti ti-help" aria-hidden="true"></i><span data-i18n="Ajuda">Ajuda</span></a>
         </nav>
@@ -81,8 +80,17 @@
 
         <main class="content-area" id="conteudo">
           <section class="inicio">
-            <div class="sf-home"><div><p class="sf-scope" id="escopo-inicio" data-i18n="Toda a escola">Toda a escola</p><h1 data-i18n="Central de atendimento">Central de atendimento</h1><p data-i18n="Atenda primeiro os chamados com maior prioridade.">Atenda primeiro os chamados com maior prioridade.</p></div><a class="btn btn-primary" href="reclamacoes.html?status=aberto"><i class="ti ti-list" aria-hidden="true"></i><span data-i18n="Atender chamados">Atender chamados</span></a></div>
-            <div class="indicadores">
+            <header class="inicio-cabecalho"><div><p class="escopo-pagina" id="escopo-inicio" data-i18n="Toda a escola">Toda a escola</p><h1 data-i18n="Central de atendimento">Central de atendimento</h1><p data-i18n="Aqui você atende as reclamações e sugestões em aberto, por ordem de prioridade.">Aqui você atende as reclamações e sugestões em aberto, por ordem de prioridade.</p></div></header>
+
+            <div class="fila-gestao">
+              <section class="card painel-lista">
+                <div class="card-title-row"><h2 class="card-title" data-i18n="Fila de atendimento">Fila de atendimento</h2>
+                  <a class="link-action" href="reclamacoes.html?status=aberto" data-i18n="Ver fila completa">Ver fila completa</a></div>
+                <ul id="tabela-recentes" class="lista-inicio"><li data-i18n="Carregando...">Carregando...</li></ul>
+              </section>
+              <details class="regra-prazo"><summary data-i18n="Como funciona a prioridade?">Como funciona a prioridade?</summary><p data-i18n="A prioridade mínima passa a média após 2 dias, alta após 4 e urgente após 7. Em caso de empate, o chamado mais antigo vem primeiro.">A prioridade mínima passa a média após 2 dias, alta após 4 e urgente após 7. Em caso de empate, o chamado mais antigo vem primeiro.</p></details>
+            </div>
+            <details class="resumo-inicio"><summary data-i18n="Resumo por status">Resumo por status</summary><div class="indicadores">
               <a class="card indicador ind-total" href="reclamacoes.html">
                 <i class="ti ti-folder" aria-hidden="true"></i><span class="indicador-valor" id="kpi-total">—</span><span data-i18n="Total">Total</span>
               </a>
@@ -95,15 +103,7 @@
 <a class="card indicador ind-resolvidas" href="reclamacoes.html?status=resolvido">
                 <i class="ti ti-circle-check" aria-hidden="true"></i><span class="indicador-valor" id="kpi-resolvidas">—</span><span data-i18n="Resolvidas">Resolvidas</span>
               </a>
-            </div>
-            <div class="fila-gestao">
-              <section class="card painel-lista">
-                <div class="card-title-row"><h2 class="card-title" data-i18n="Fila de atendimento">Fila de atendimento</h2>
-                  <a class="link-action" href="reclamacoes.html" data-lista-origem="reclamacoes.html?status=aberto" data-i18n="Ver histórico">Ver histórico</a></div>
-                <ul id="tabela-recentes" class="lista-inicio"><li data-i18n="Carregando...">Carregando...</li></ul>
-              </section>
-              <details class="regra-prazo"><summary data-i18n="Como funciona a prioridade?">Como funciona a prioridade?</summary><p data-i18n="A prioridade mínima passa a média após 2 dias, alta após 4 e urgente após 7. Em caso de empate, o chamado mais antigo vem primeiro.">A prioridade mínima passa a média após 2 dias, alta após 4 e urgente após 7. Em caso de empate, o chamado mais antigo vem primeiro.</p></details>
-            </div>
+            </div></details>
           </section>
         </main>
          <footer class="footer" role="contentinfo" data-i18n="© 2026 SchoolFix — Sistema de Gestão Escolar. Todos os direitos reservados.">
